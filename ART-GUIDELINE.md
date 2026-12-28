@@ -44,7 +44,7 @@ Change a scene only in its own function, then re-check it against §3.
 - Repeated patterns (windows, tiles, fences, jewellery) that change size or spacing across the image.
 
 ### Structure and logic
-- Broken anatomy: extra or missing fingers or limbs, merged bodies, long necks, wrong proportions.
+- Broken anatomy: extra or missing fingers and limbs, merged bodies, long necks, wrong proportions.
 - Wrong perspective; straight lines that bend; objects that sit on nothing.
 - Objects in illogical places (doors, windows, signs where no builder would put them).
 - Shadows and reflections that fall the wrong way or do not match the light.
@@ -99,12 +99,12 @@ Do not use one for GLOBAL C2 art. If a future task forces a raster illustration,
 
 - AI Forensics — *The Human Guide to Detecting AI Imagery* (glazed texture, flat strong light, text, proportions): https://aiforensics.org/uploads/Human_Guide_Detecting_AI_Imagery.pdf
 - Northwestern Kellogg Insight — *5 Telltale Signs That a Photo Is AI-generated* (waxy skin, oversaturation, light mismatch, smudges, hyper-detail): https://insight.kellogg.northwestern.edu/article/ai-photos-identification
-- The Guardian — *How to tell if an image is AI-generated* (hands, words, hair, symmetry, textures): https://www.theguardian.com/technology/2024/apr/08/how-to-tell-if-an-ai-generated-image-was-used-to-make-it
+- The Guardian — *How to tell if an image is AI-generated* (hands, words, hair, symmetry, textures): https://www.theguardian.com/technology/2024/apr/08/how-to-tell-if-an-image-is-ai-generated
 - Creative Bloq — *How to spot AI images* (anatomy, artifacts, illogical objects, shadows): https://www.creativebloq.com/ai/ai-art/how-to-spot-ai-images
 - AFP Fact Check — *Tips for identifying AI-generated content* (reflections, eyes, asymmetry, mixed lighting): https://factcheck.afp.com/tips-for-identifying-ai-generated-content
-- OpenArt — *6 Visual Clichés That Scream "Made by AI"* (plastic skin, golden hour everywhere): https://openart.ai/blog/post/ai-visual-cliches
-- Visiora — *Anti-AI-Look Prompting* (over-smoothing, plastic texture, over-sharpening, impossible lighting, bokeh, perfect composition): https://visiora.art/guides/anti-ai-look-prompting
-- Kishan Design — *Why AI Images Look Like AI* (even finish, no wear, centred subject): https://www.kishan.design/read/why-ai-images-like-ai
+- OpenArt — *6 Visual Clichés That Scream "Made by AI"* (plastic skin, golden hour everywhere): https://openart.ai/blog/visual-cliches-that-scream-made-by-ai
+- Visiora — *Anti-AI-Look Prompting* (over-smoothing, plastic texture, over-sharpening, impossible lighting, bokeh, perfect composition): https://visiora.art/guides/ai-prompt-engineering/anti-ai-look-prompting
+- Kishan Design — *Why AI Images Look Like AI* (even finish, no wear, centred subject): https://www.kishan.design/read/why-ai-images-look-like-ai
 - Creativepool — *How to avoid making creative work that looks like AI* (too finished, decorative noise, restrictions): https://creativepool.com/bhiorns/articles/how-to-avoid-making-creative-work-that-looks-like-ai.35166
 - novincode creator-skills — *not-ai.md* (tells and fixes table: plastic rendering, even detail, symmetry, glow without source): https://github.com/novincode/creator-skills/blob/main/skills/illustration/references/not-ai.md
 - Netfuture — *Identifying AI art* (unsolicited noise, micro level not matching macro level): https://netfuture.ch/2023/01/identifying-ai-art
