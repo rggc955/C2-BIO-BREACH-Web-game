@@ -46,7 +46,7 @@ jobs:
             "5a02748f5c3491ca5a4db2d2f83bccca498ec3657d58b8ceb011eb7dc04df2d3 public/ai/news_traffic.webp" \
           | while read -r sum path; do
               [ -z "$sum" ] && continue
-              fetch "$path" "$path"
+              fetch "${path#public/}" "$path"
               echo "$sum  $path" | sha256sum -c -
             done
       - name: Commit and push
