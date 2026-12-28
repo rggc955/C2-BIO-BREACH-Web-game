@@ -25,12 +25,12 @@ import * as HqView from './hqview.js?v=bc36';
 import * as Mil from './military.js?v=bc36';
 import * as MilView from './milview.js?v=bc36';
 import { Cctv, classifyFeedStage, FEED_STAGES } from './cctv.js?v=bc36';
-import { Intro, readIntroPref, writeIntroPref, readIntroSeen, markIntroSeen } from './intro.js?v=bc36';
+import { Intro, readIntroPref, writeIntroPref, readIntroSeen, markIntroSeen } from './intro.js?v=ai1';
 import * as Bcast from './broadcast.js?v=bc36';
 import { createAdmin } from './admin.js?v=bc36';
 import * as News from './news.js?v=bc36';
 import * as WIRE from './wire.js?v=bc36';
-import { MenuStage } from './menu.js?v=bc36';
+import { MenuStage } from './menu.js?v=ai1';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -2694,8 +2694,8 @@ const TITLE_DOSSIERS = {
         <h3><span>01</span> WHAT'S NEW // V3.0.0</h3>
         <p class="dossier-lead">NEW FILM. NEW LOBBY. The old channel-flip montage and the old title screen are gone. The cold open is now one cinematic film and the menu is now a command-center situation wall built from flat panels, a live feed, a threat board and two order cards. Everything under the surface still runs the same game.</p>
         <ul class="dossier-list">
-          <li><b>COLD OPEN // THE LAST NORMAL MORNING</b> Nine new code-drawn shots replace the old 46-scene montage: dawn city, rail platform, hospital doors, studio floor, map table, convoy, barricade, checkpoint, lone street. The soldier-and-zombie shot is rebuilt from scratch as a full-frame night scene: the muzzle flash lights the whole street, a smoking casing spins out, the body drops. No REC burn-in, no timecode. Just a small GNN-7 unit mark after the shot. The clean title card signs off with STAY AHEAD OF IT.</li>
-          <li><b>SITUATION WALL // NEW MENU</b> The lobby is a control-room wall. A large live feed panel carries the GLOBAL C2 lockup and rotates through twelve new code-drawn scenes with crossfades. A live threat board runs beside it. The two factions are now large order cards with objectives and a SELECTED stamp. The GNN-7 wire runs under the feed. [VIEW FEED] clears the wall to show the art alone.</li>
+          <li><b>COLD OPEN // THE LAST NORMAL MORNING</b> Nine AI-generated shots replace the old code-drawn montage: dawn city, rail platform, hospital doors, studio floor, map table, convoy, barricade, checkpoint, lone street. The night-street shot is a full-frame AI scene: a lone soldier fires and the muzzle flash lights the street. No REC burn-in, no timecode. Just a small GNN-7 unit mark after the shot. The clean title card signs off with STAY AHEAD OF IT.</li>
+          <li><b>SITUATION WALL // NEW MENU</b> The lobby is a control-room wall. A large live feed panel carries the GLOBAL C2 lockup and rotates through twelve new AI-generated scenes with crossfades. A live threat board runs beside it. The two factions are now large order cards with objectives and a SELECTED stamp. The GNN-7 wire runs under the feed. [VIEW FEED] clears the wall to show the art alone.</li>
           <li><b>GNN-7 NETWORK DESK</b> Every daily bulletin airs as GNN-7 with anchor Haley Voss, a nameplate, a next-programme teaser, a rundown, a wire SITREP, a desk weather line and two B-roll shots: a blacked-out substation and unverified field footage.</li>
           <li><b>FIELD WIRE &amp; MAP</b> City inspectors show a GNN-7 station code, a weather report and a brief. The comms tab opens with a SITREP and wire lines. The map has a day/night shade, escalation pings at 10% / 35% / 70% infection and shape markers for collapsed cities. Reduced-motion calms shake, sweeps and pings.</li>
           <li><b>HOME SEAT</b> Pick one of 29 governments across every region with asymmetric baselines: treasury, GDP, population, grid capacity, industry, hospitals, corruption, trust, diplomatic clout and starting bases. If your seat falls to anarchy or full infection, you lose unless the government reaches a fortified bunker or the command ark.</li>
@@ -2855,7 +2855,7 @@ function settingsHtml() {
     <section class="dossier-sec">
       <h3><span>01B</span> COLD OPEN // THE LAST NORMAL MORNING</h3>
       <div class="setting-row">
-        <div><b>COLD OPEN INTRO</b><span>A 37-second code-drawn film before the menu, scored by the Last Stand track (it keeps going in the menu after a full play, and fades out on skip). Nine shots move from a normal morning to the collapse, a night street, the soldier shot and a clean title card. FIRST LAUNCH: plays once on the first load. ALWAYS: also plays when you start a match, with that run's outbreak region. OFF: never plays on its own. Skip any time with [SKIP], Space, Enter or Escape.</span></div>
+        <div><b>COLD OPEN INTRO</b><span>A 37-second AI-generated film before the menu, scored by the Last Stand track (it keeps going in the menu after a full play, and fades out on skip). Nine shots move from a normal morning to the collapse, a night street, the soldier shot and a clean title card. FIRST LAUNCH: plays once on the first load. ALWAYS: also plays when you start a match, with that run's outbreak region. OFF: never plays on its own. Skip any time with [SKIP], Space, Enter or Escape.</span></div>
         <button class="setting-btn ${ip === 'off' ? 'is-off' : 'is-on'}" type="button" data-title-action="intro-pref">${ip === 'always' ? 'ALWAYS' : ip === 'off' ? 'OFF' : 'FIRST LAUNCH'}</button>
       </div>
       <div class="setting-row">

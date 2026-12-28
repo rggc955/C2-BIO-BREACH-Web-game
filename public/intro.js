@@ -1,18 +1,15 @@
-// GLOBAL C2 // COLD OPEN — "THE LAST NORMAL MORNING" (V3.0.0 rewrite)
+// GLOBAL C2 // COLD OPEN — "THE LAST NORMAL MORNING" (AI STILLS EDITION)
 // A 37.4-second film in one visual language, cut to the Last Stand score.
-// 0.0–24.4: nine code-drawn film scenes (introfilm.js) move from a normal morning to the collapse.
-// 24.4–30.4: the night-street kill shot (introkill2.js). Its gunshot is at shot-local 1.70 s = film 26.10 s,
-//            the hit of the track.
-// 30.4–37.4: a held black beat, then the GLOBAL C2 end card: an amber night street drawn on the canvas
-//            (drawTitleBackdrop in introfilm.js) under a hazard-tape HTML/CSS lockup with feed bars.
+// 0.0–30.4: AI-generated stills (./ai/intro_*.webp) move from a normal morning to the collapse and the
+//            night-street shot. Slow camera moves, the fade-in and the fade to black are painted on the 2D canvas.
+// 30.4–30.7: a held black beat, then (from 30.7) the GLOBAL C2 end card: the AI amber night street
+//            (intro_title.webp) under a hazard-tape HTML/CSS lockup with feed bars.
 // Every word is HTML built inside #introOverlay. The canvas draws pictures only.
 // The film starts the Last Stand score low and climbs to full level at the cut to black (Game.audio.coldOpenCrescendo).
 // A finished film with holdScore leaves the score on air for the lobby (onDone receives holdScore);
 // a skipped film fades it out.
 import { Game, clamp } from './engine.js?v=bc36';
 import { CITY_DEFS } from './data.js?v=bc36';
-import { drawFilmShot, drawTitleBackdrop } from './introfilm.js?v=bc36';
-import { KILL2, drawKill2 } from './introkill2.js?v=bc36';
 
 const INTRO_TIMING = Object.freeze({
   DAWN: 0, PLATFORM: 3.8, HOSPITAL: 7.0, NEWSDESK: 10.2, MAP: 13.4, CONVOY: 17.2, BARRICADE: 19.6, CHECKPOINT: 22.0, LONE: 23.2,
@@ -21,6 +18,7 @@ const INTRO_TIMING = Object.freeze({
 
 const PREF_KEY = 'gc2.intro.pref';
 const SEEN_KEY = 'gc2.intro.seen';
+const AI_DIR = './ai/';
 
 export function readIntroPref() {
   try { const v = localStorage.getItem(PREF_KEY); return v === 'always' || v === 'off' ? v : 'first'; } catch (err) { return 'first'; }
@@ -37,22 +35,35 @@ export function markIntroSeen() {
   try { localStorage.setItem(SEEN_KEY, '1'); } catch (err) { /* storage blocked */ }
 }
 
-/* ── shot table (absolute film seconds) ───────────────────────────── */
+/* ── shot table (absolute film seconds) + slow camera move per still ──
+   kb = [z0, x0, y0, z1, x1, y1]. z > 1 leaves room to pan. */
 const FILM = [
-  { key: 'dawn_city', t0: 0, t1: 3.8, beat: 1 },
-  { key: 'platform', t0: 3.8, t1: 7.0, beat: 1 },
-  { key: 'hospital', t0: 7.0, t1: 10.2, beat: 1 },
-  { key: 'newsdesk', t0: 10.2, t1: 13.4, beat: 2 },
-  { key: 'map_table', t0: 13.4, t1: 17.2, beat: 2 },
-  { key: 'convoy', t0: 17.2, t1: 19.6, beat: 3 },
-  { key: 'barricade', t0: 19.6, t1: 22.0, beat: 3 },
-  { key: 'checkpoint', t0: 22.0, t1: 23.2, beat: 3 },
-  { key: 'lone_street', t0: 23.2, t1: 24.4, beat: 3 },
-  { key: 'kill', t0: 24.4, t1: 30.4, beat: 4 },
+  { key: 'dawn_city', t0: 0, t1: 3.8, beat: 1, kb: [1.04, 0.01, 0.02, 1.12, 0.03, -0.02] },
+  { key: 'platform', t0: 3.8, t1: 7.0, beat: 1, kb: [1.12, -0.03, 0.02, 1.06, 0.02, -0.01] },
+  { key: 'hospital', t0: 7.0, t1: 10.2, beat: 1, kb: [1.06, 0.02, 0.01, 1.13, -0.02, -0.02] },
+  { key: 'newsdesk', t0: 10.2, t1: 13.4, beat: 2, kb: [1.10, -0.03, 0.0, 1.06, 0.03, 0.0] },
+  { key: 'map_table', t0: 13.4, t1: 17.2, beat: 2, kb: [1.05, 0.02, -0.02, 1.12, -0.03, 0.02] },
+  { key: 'convoy', t0: 17.2, t1: 19.6, beat: 3, kb: [1.08, -0.03, 0.02, 1.12, 0.02, 0.0] },
+  { key: 'barricade', t0: 19.6, t1: 22.0, beat: 3, kb: [1.12, 0.03, 0.0, 1.07, -0.02, 0.01] },
+  { key: 'checkpoint', t0: 22.0, t1: 23.2, beat: 3, kb: [1.06, 0.02, 0.0, 1.12, -0.02, 0.0] },
+  { key: 'lone_street', t0: 23.2, t1: 24.4, beat: 3, kb: [1.04, 0.0, 0.02, 1.10, 0.0, -0.01] },
+  { key: 'kill', t0: 24.4, t1: 30.4, beat: 4, kb: [1.06, 0.02, 0.0, 1.14, -0.02, -0.02] },
   { key: 'black', t0: 30.4, t1: 30.7, beat: 4 },
-  { key: 'title', t0: 30.7, t1: 37.4, beat: 5 }
+  { key: 'title', t0: 30.7, t1: 37.4, beat: 5, kb: [1.04, 0.0, 0.02, 1.10, 0.02, -0.02] }
 ];
-const DRAW_KEYS = { dawn_city: 1, platform: 1, hospital: 1, newsdesk: 1, map_table: 1, convoy: 1, barricade: 1, checkpoint: 1, lone_street: 1 };
+const IMG_KEYS = ['dawn_city', 'platform', 'hospital', 'newsdesk', 'map_table', 'convoy', 'barricade', 'checkpoint', 'lone_street', 'kill', 'title'];
+const IMG = Object.create(null);
+let imagesAsked = false;
+function loadIntroImages() {
+  if (imagesAsked) return;
+  imagesAsked = true;
+  for (const key of IMG_KEYS) {
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = AI_DIR + 'intro_' + key + '.webp';
+    IMG[key] = im;
+  }
+}
 
 // Escalation stamps over the collapse shots: [start, end, text].
 const STAMPS = [
@@ -84,6 +95,21 @@ function reducedMotion() {
 function shotAt(t) {
   for (let i = FILM.length - 1; i >= 0; i--) if (t >= FILM[i].t0) return FILM[i];
   return FILM[0];
+}
+function drawCover(ctx, img, W, H, zoom, ox, oy) {
+  if (!img || !img.naturalWidth) return;
+  const s = Math.max(W / img.naturalWidth, H / img.naturalHeight) * zoom;
+  const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+  const x = (W - dw) * (0.5 + ox * 0.5);
+  const y = (H - dh) * (0.5 + oy * 0.5);
+  ctx.drawImage(img, x, y, dw, dh);
+}
+function kbAt(kb, p, reduced) {
+  if (!kb) return { z: 1.04, x: 0, y: 0 };
+  if (reduced) return { z: (kb[0] + kb[3]) * 0.5, x: 0, y: 0 };
+  const c = clamp(p, 0, 1);
+  const q = c * c * (3 - 2 * c);
+  return { z: kb[0] + (kb[3] - kb[0]) * q, x: kb[1] + (kb[4] - kb[1]) * q, y: kb[2] + (kb[5] - kb[2]) * q };
 }
 
 // Pick the region/hub shown in the captions and headlines. With a live run context (ALWAYS mode / replay)
@@ -125,6 +151,7 @@ export const Intro = {
     if (this._bound) return true;
     const overlay = document.getElementById('introOverlay');
     if (!overlay) return false;
+    loadIntroImages();
     overlay.classList.add('i2-overlay');
     overlay.innerHTML = [
       '<canvas class="i2-canvas" aria-hidden="true"></canvas>',
@@ -425,21 +452,28 @@ export const Intro = {
     const key = shot.key;
     if (this._shot !== key) { this._shot = key; d.overlay.dataset.shot = key; }
 
-    // Canvas picture (ctx is scaled so 1 unit = 1 CSS pixel).
+    // Canvas picture: AI still with a slow camera move (ctx is scaled so 1 unit = 1 CSS pixel).
     ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#05080a';
     ctx.fillRect(0, 0, W, H);
-    if (key === 'kill') {
-      const kt = clamp(t - INTRO_TIMING.KILL, 0, KILL2.DUR);
-      try { drawKill2(ctx, W, H, kt, { reducedMotion: this._reduced }); } catch (err) { /* keep the dark frame */ }
-    } else if (key === 'title') {
-      try { drawTitleBackdrop(ctx, W, H, Math.max(0, t - INTRO_TIMING.TITLE), { reducedMotion: this._reduced }); } catch (err) { /* keep the dark frame */ }
-    } else if (DRAW_KEYS[key]) {
+    if (key !== 'black') {
       const local = Math.max(0, t - shot.t0);
       const p = clamp(local / Math.max(0.001, shot.t1 - shot.t0), 0, 1);
-      try { drawFilmShot(ctx, W, H, key, local, p, { reducedMotion: this._reduced }); } catch (err) { /* keep the dark frame */ }
+      const kb = kbAt(shot.kb, p, this._reduced);
+      try {
+        drawCover(ctx, IMG[key], W, H, kb.z, kb.x, kb.y);
+        if (key === 'title') { ctx.fillStyle = 'rgba(3, 5, 7, 0.22)'; ctx.fillRect(0, 0, W, H); }
+        if (key === 'kill' && t > INTRO_TIMING.BLACK - 0.55) {
+          ctx.fillStyle = 'rgba(5, 8, 10, ' + clamp((t - (INTRO_TIMING.BLACK - 0.55)) / 0.55, 0, 1).toFixed(3) + ')';
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (t < 0.55) {
+          ctx.fillStyle = 'rgba(5, 8, 10, ' + (1 - clamp(t / 0.55, 0, 1)).toFixed(3) + ')';
+          ctx.fillRect(0, 0, W, H);
+        }
+      } catch (err) { /* keep the dark frame */ }
     }
 
     // Master fade out at the end of the film: fade the picture to black and keep the overlay opaque,
