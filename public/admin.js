@@ -14,9 +14,6 @@ const TAP_COUNT = 5;
 const TAP_WINDOW_MS = 2600;
 const R0_PRESETS = [1.0, 1.6, 2.5, 4.0, 6.0];
 
-const STAGE_LABEL = { 1: '[NORMAL BROADCAST]', 2: '[AMBER ADVISORY]', 3: '[NATIONAL EMERGENCY // DEFCON 1]' };
-const STAGE_STATION = { 1: 'GLOBAL NEWS DESK // STUDIO FEED', 2: 'AMBER ADVISORY // EMERGENCY DESK', 3: 'NATIONAL EMERGENCY // DEFCON 1' };
-
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const setText = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
 const fmtMoney = v => {
@@ -530,7 +527,7 @@ export function createAdmin(bridge) {
 
   /* ── actions ─────────────────────────────────────────────────────── */
 
-  function runAction(act, arg, btn) {
+  function runAction(act, arg) {
     const S = Game.state;
     const live = isLive();
     const needLive = () => {
@@ -864,7 +861,6 @@ export function createAdmin(bridge) {
   }
 
   function dumpSnapshot(silent = false) {
-    const S = Game.state;
     const frame = Game.logSnapshot();
     const txt = frame ? Game.snapshotText(frame) : '';
     snapText = txt || '';
@@ -892,7 +888,7 @@ export function createAdmin(bridge) {
 
   /* ── readout + button states (short timer only while the drawer is open) ── */
 
-  function syncReadout(force = false) {
+  function syncReadout() {
     if (mode !== 'drawer' || !root) return;
     const S = Game.state;
     const live = isLive();

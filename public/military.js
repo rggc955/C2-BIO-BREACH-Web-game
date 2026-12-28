@@ -98,7 +98,7 @@ const INTL_PICK = ['c130'];
 
 /* ── states / provinces ───────────────────────────────────────────── */
 
-export const COUNTRY_STATES = {
+const COUNTRY_STATES = {
   'United States of America': ['California', 'Texas', 'New York', 'Florida', 'Illinois', 'Washington', 'Georgia', 'Hawaii', 'Alaska'],
   'Canada': ['Ontario', 'British Columbia', 'Quebec', 'Alberta'],
   'Mexico': ['Mexico City', 'Jalisco', 'Nuevo Leon', 'Yucatan'],
@@ -130,7 +130,7 @@ export const COUNTRY_STATES = {
   'Colombia': ['Bogota', 'Antioquia', 'Valle del Cauca']
 };
 
-export const CITY_STATE = {
+const CITY_STATE = {
   'new-york': 'New York', 'los-angeles': 'California', 'san-francisco': 'California', 'chicago': 'Illinois',
   'houston': 'Texas', 'miami': 'Florida', 'washington': 'Washington', 'atlanta': 'Georgia', 'honolulu': 'Hawaii', 'anchorage': 'Alaska',
   'toronto': 'Ontario', 'vancouver': 'British Columbia',
@@ -182,13 +182,13 @@ export const START_BASES = {
 
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function statesFor(country, short) {
+function statesFor(country, short) {
   const names = COUNTRY_STATES[country] || [String(country || 'State').split(' ')[0]];
   const prefix = slug(short || country || 'st');
   return names.map(name => ({ id: `${prefix}-${slug(name)}`, name, country }));
 }
 
-export function stateIdByName(country, short, name) {
+function stateIdByName(country, short, name) {
   const list = statesFor(country, short);
   const hit = list.find(s => s.name === name);
   return hit ? hit.id : (list[0] ? list[0].id : null);
@@ -204,8 +204,6 @@ function emptyVehicles() {
   for (const k of VEHICLE_ORDER) o[k] = 0;
   return o;
 }
-
-const CITY_INDEX = new Map();
 
 function cityIdsForState(nationKey, state, isFirst, used) {
   const out = [];
@@ -322,7 +320,7 @@ export function stateOfCity(S, cityId) {
   return null;
 }
 
-export function originCityId(S, state) {
+function originCityId(S, state) {
   if (!state) return S.nation ? S.nation.seatCityId : null;
   const own = (state.cities || []).find(id => S.byId && S.byId.has(id));
   return own || (S.nation ? S.nation.seatCityId : null);
@@ -390,16 +388,6 @@ export function garrisonOf(S, cityId) {
   return g;
 }
 
-export function cityTroopCount(S, cityId) {
-  const g = garrisonOf(S, cityId);
-  return TROOP_ORDER.reduce((a, k) => a + (g.troops[k] || 0), 0);
-}
-
-export function cityVehicleCount(S, cityId) {
-  const g = garrisonOf(S, cityId);
-  return VEHICLE_ORDER.reduce((a, k) => a + (g.vehicles[k] || 0), 0);
-}
-
 export function garrisonDefense(S, cityId) {
   const g = garrisonOf(S, cityId);
   const t = g.troops, v = g.vehicles;
@@ -414,13 +402,6 @@ export function garrisonMult(S, cityId) {
   const g = garrisonOf(S, cityId);
   const t = g.troops;
   return 1 + Math.min(0.35, (t.riot || 0) * 0.02 + (t.swat || 0) * 0.025 + (t.guard || 0) * 0.03 + (t.mech || 0) * 0.03);
-}
-
-export function inTransitFor(S, cityId) {
-  const M = S && S.military;
-  if (!M) return { troops: 0, inbound: [] };
-  const inbound = M.convoys.filter(c => c.toCityId === cityId);
-  return { troops: inbound.reduce((a, c) => a + (c.personnel || 0), 0), inbound };
 }
 
 /* ── distance / ETA ───────────────────────────────────────────────── */
@@ -462,10 +443,6 @@ export function transitHours(S, fromCity, toCity, vehicles) {
 function nextId(S) {
   S.military.seq = (S.military.seq || 0) + 1;
   return S.military.seq;
-}
-
-export function pendingOrders(S, kind, stateId) {
-  return S.military.orders.filter(o => o.kind === kind && (!stateId || o.stateId === stateId));
 }
 
 export function queueFacility(G, S, stateId, type) {
@@ -756,7 +733,7 @@ export function tick(G, S, hooks = {}) {
 }
 
 // Daily facility wear: riots, collapse and heavy infection damage or destroy bases in the state.
-export function dayTick(G, S, dayNumber) {
+export function dayTick(G, S) {
   const M = ensure(S);
   if (!M) return;
   let changed = false;

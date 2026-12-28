@@ -11,22 +11,21 @@ const r2 = v => Math.round(v * 100) / 100;
 const r1 = v => Math.round(v * 10) / 10;
 
 // At 1× speed HOURS_PER_SEC = 0.40, so 0.9 sim-hours ≈ 2.25 s of real time.
-export const AI_THINK_H = 0.9;
-export const AI_THINK_SEC = AI_THINK_H / 0.40;
+const AI_THINK_H = 0.9;
+const AI_THINK_SEC = AI_THINK_H / 0.40;
 
 /* ── Coalition Posture / Alignment Protocol (JCA) + comms blackout ── */
 // A nation sits in one of three stances: INTEGRATED (full access), AUTONOMOUS (guarded, aid allowed),
 // ISOLATED (hard-sealed, shoot-on-sight). A 90% infection load cuts comms (BLACKOUT) -> ISOLATED / DARK
 // until infection falls to <= 75% and the power grid is restored.
 export const RECON_REVEAL_H = 4;          // ≈10 s of real time at 1X (0.40 sim-h/s)
-export const COMMS_BLACKOUT_IN = 0.90;
-export const COMMS_RECOVER_OUT = 0.75;
-export const JCA_INTEGRATED_AT = 72;
-export const JCA_ISOLATED_AT = 28;
-const JCA_KEYS = ['ISOLATED', 'AUTONOMOUS', 'INTEGRATED'];
+const COMMS_BLACKOUT_IN = 0.90;
+const COMMS_RECOVER_OUT = 0.75;
+const JCA_INTEGRATED_AT = 72;
+const JCA_ISOLATED_AT = 28;
 
 function pad2(n) { return n < 10 ? '0' + n : '' + n; }
-export function fmtPingHour(simHours) {
+function fmtPingHour(simHours) {
   if (typeof simHours !== 'number' || !isFinite(simHours)) return 'D01 00:00';
   return `D${pad2(Math.floor(simHours / 24) + 1)} ${pad2(Math.floor(simHours % 24))}:${pad2(Math.floor((simHours % 1) * 60))}`;
 }
@@ -67,7 +66,6 @@ export function jcaOf(S, country) {
     sealed: !!(st && st.posture && (st.posture.border === 'SEALED' || st.posture.curfew || st.posture.martial))
   };
 }
-export function jcaState(S, country) { return jcaOf(S, country).state; }
 export function nudgeJca(S, country, delta) {
   const A = S && S.aiNations;
   const st = A && A.countries ? A.countries[country] : null;
@@ -92,7 +90,7 @@ const CITY_REGION = new Map(CITY_DEFS.map(d => [d[0], d[3]]));
 const DEFAULT_REGION = new Map(CITY_DEFS.map(d => [d[2], d[3]]));
 
 // Broad buckets used for the uniform outbreak draw (Americas, Europe, Africa, MENA, East/Southeast Asia, Oceania).
-export const REGION_BUCKET = {
+const REGION_BUCKET = {
   'NORTH AMERICA': 'AMERICAS', 'SOUTH AMERICA': 'AMERICAS', 'EUROPE': 'EUROPE', 'AFRICA': 'AFRICA',
   'MIDDLE EAST': 'MENA', 'ASIA': 'EAST/SOUTHEAST ASIA', 'OCEANIA': 'OCEANIA'
 };
@@ -100,7 +98,7 @@ export const BUCKET_ORDER = ['AMERICAS', 'EUROPE', 'AFRICA', 'MENA', 'EAST/SOUTH
 
 export function regionOfCity(id) { return CITY_REGION.get(id) || 'EUROPE'; }
 export function bucketOfCity(id) { return REGION_BUCKET[regionOfCity(id)] || 'EUROPE'; }
-export function regionOfCountry(S, country) {
+function regionOfCountry(S, country) {
   const c = S && S.cities ? S.cities.find(x => x.country === country) : null;
   return (c && CITY_REGION.get(c.id)) || DEFAULT_REGION.get(country) || 'EUROPE';
 }
@@ -382,7 +380,6 @@ function thinkCountry(G, S, st, h) {
     commsEvent = 'RESTORED';
   } else if (crec.state === 'BLACKOUT' && crec.lastKnown) {
     // Sustained blackout: keep the last-known snapshot frozen (never refreshed while dark).
-    crec.lastKnown.rate = crec.lastKnown.rate;
   }
   st.dark = crec.state === 'BLACKOUT';
   if (commsEvent === 'LOST') {
@@ -814,12 +811,6 @@ export function postureOf(S, country) {
   };
 }
 
-export function postureLine(S, country) {
-  const p = postureOf(S, country);
-  if (!p) return '';
-  return p.lines.join(' // ');
-}
-
 // Uniform global hub draw for outbreak seeds. Returns { primary, extras, pool } where every entry is a city id.
 // Uses the supplied rng() in [0,1). Pool = every city with pop >= 4M across all regions (never weighted by size).
 export function drawGlobalSeed(S, rng, opts = {}) {
@@ -828,7 +819,6 @@ export function drawGlobalSeed(S, rng, opts = {}) {
   const all = (pool.length >= 12 ? pool : fallback);
   const buckets = new Map();
   for (const id of all) {
-    const c = S.byId.get(id);
     const b = bucketOfCity(id);
     if (!buckets.has(b)) buckets.set(b, []);
     buckets.get(b).push(id);

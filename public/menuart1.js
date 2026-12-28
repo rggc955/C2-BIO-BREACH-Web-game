@@ -4,8 +4,7 @@
 // Every scene fills [0..W] x [0..H] in CSS pixels and works from phone portrait to ultrawide.
 
 const TAU = Math.PI * 2;
-const INK = '#07090b', SLATE = '#131a1f', UMBER = '#2a2420', SMOKE = '#2c383f', AMBER = '#d79a36',
-  EMBER = '#c9582a', BLOOD = '#8f2a24', FOG = '#c9cfc4';
+const SMOKE = '#2c383f', AMBER = '#d79a36', BLOOD = '#8f2a24', FOG = '#c9cfc4';
 
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function lerp(a, b, t) { return a + (b - a) * t; }
@@ -73,9 +72,6 @@ function vgrad(c, x, yTop, w, yBot, stops) {
   const g = c.createLinearGradient(0, yTop, 0, yBot);
   for (const s of stops) g.addColorStop(s[0], s[1]);
   c.fillStyle = g; c.fillRect(x, yTop, w, yBot - yTop);
-}
-function beam(c, x, y, wTop, wBot, len, col) {
-  poly(c, [[x - wTop / 2, y], [x + wTop / 2, y], [x + wBot / 2, y + len], [x - wBot / 2, y + len]], col);
 }
 
 /* ── generic silhouettes (head, torso, 2 arms, 2 legs — always counted) ── */
@@ -226,7 +222,7 @@ function qBuild(c, W, H, rnd) {
   }
   c.restore();
   // amber spill from the tent across the apron (flat layered pools)
-  const cx = tx + tw * 0.5, by = ty + th;
+  const by = ty + th;
   poly(c, [[tx - tw * 0.10, by], [tx + tw * 1.10, by], [tx + tw * 1.55, gy + (H - gy) * 0.20], [tx - tw * 0.55, gy + (H - gy) * 0.20]], rgba(AMBER, 0.09));
   poly(c, [[tx + tw * 0.02, by], [tx + tw * 0.96, by], [tx + tw * 1.18, gy + (H - gy) * 0.14], [tx - tw * 0.22, gy + (H - gy) * 0.14]], rgba('#e8b25c', 0.11));
   // ambulance (left, rear doors open toward the tent)
@@ -311,7 +307,7 @@ function qBuild(c, W, H, rnd) {
   poly(c, p2, rgba(FOG, 0.2));
   c.restore();
 }
-function qDyn(c, W, H, t, p) {
+function qDyn(c, W, H, t) {
   const L = qL(W, H), { S, gy, tw, th, tx, ty } = L;
   // ambulance strobe: two hard pulses per 1.2 s cycle
   const cyc = frac(t / 1.2);
@@ -464,7 +460,6 @@ function brBuild(c, W, H, rnd) {
   c.lineWidth = Math.max(1.5, S * 0.008); c.strokeStyle = '#0d1418'; c.stroke();
   for (let i = 1; i < 14; i++) {
     const u = i / 14, ax = lerp(a0, a1, u);
-    const arcY = aBase - Math.sin(u * Math.PI) * (aBase - (aTop - (aBase - aTop) * 0.9)) * 0.5 - H * 0.0;
     // sample the quadratic: y = (1-u)^2*aBase + 2(1-u)u*ctrl + u^2*aBase
     const ctrlY = aTop - (aBase - aTop) * 0.9;
     const ay = (1 - u) * (1 - u) * aBase + 2 * (1 - u) * u * ctrlY + u * u * aBase;
@@ -546,7 +541,7 @@ function brBuild(c, W, H, rnd) {
   figure(c, cxm + S * 0.012, ty + S * 0.036, S * 0.1, { color: '#06090b', legL: -0.12, legR: 0.16, armL: [0.45, 0.5], armR: [0.35, 0.4] });
   c.restore();
 }
-function brDyn(c, W, H, t, p) {
+function brDyn(c, W, H, t) {
   const L = brL(W, H), { S, dy, nearY, hz, waterY, lx } = L;
   // far tower beacon
   const bk = Math.pow(Math.max(0, Math.sin(t * 1.5)), 6);
@@ -694,7 +689,7 @@ function rfBuild(c, W, H, rnd) {
   ell(c, sx + S * 0.04, ry + H * 0.012, S * 0.11, S * 0.016, 'rgba(2,4,6,0.6)');
   c.restore();
 }
-function rfDyn(c, W, H, t, p) {
+function rfDyn(c, W, H, t) {
   const L = rfL(W, H), { S, hz, ry, sx } = L;
   // fire flicker
   for (let i = 0; i < 2; i++) {
@@ -900,7 +895,7 @@ const PH_FRONT = [
   { u: 0.265, h: 0.36, lean: 0.03, bag: 1 },
   { u: 0.725, h: 0.38, lean: 0.05 }
 ];
-function phDyn(c, W, H, t, p) {
+function phDyn(c, W, H, t) {
   const L = phL(W, H), { S, shX0, shX1, shBot } = L;
   const cx = (shX0 + shX1) * 0.5;
   const fl = 0.5 + 0.5 * Math.sin(t * 5.3) * Math.sin(t * 1.9);
@@ -973,7 +968,7 @@ function wdL(W, H) {
   lam[2].len = (vy + H * 0.175) - lam[2].y;
   return { S, land, vx, vy, lam };
 }
-function wdBuild(c, W, H, rnd) {
+function wdBuild(c, W, H) {
   const L = wdL(W, H), { S, vx, vy, lam } = L;
   c.save();
   rect(c, 0, 0, W, H, '#070b0d');
@@ -1094,7 +1089,7 @@ function wdBuild(c, W, H, rnd) {
   rect(c, vx - W * 0.085 - 2, vy + H * 0.42 - 2, S * 0.036, Math.max(2, S * 0.008), '#5c1c17');
   c.restore();
 }
-function wdDyn(c, W, H, t, p) {
+function wdDyn(c, W, H, t) {
   const L = wdL(W, H), { S, vx, vy, lam } = L;
   const main = lam[2];
   // lamp hum + a short dip around 4.0 s; overlay cone + motes
@@ -1304,7 +1299,7 @@ function apBuild(c, W, H, rnd) {
   ell(c, W * 0.70, hz + (H - hz) * 0.68 - S * 0.006, S * 0.07, S * 0.004, rgba('#dfe6dc', 0.12));
   c.restore();
 }
-function apDyn(c, W, H, t, p) {
+function apDyn(c, W, H, t) {
   const L = apL(W, H), { S, hz, fy, fr, len, noseX, gy, mx, mTop } = L;
   const tailX = noseX + len;
   // beacons: tail, control tower, distant aircraft

@@ -1,16 +1,16 @@
 // GLOBAL C2 // UI, telemetry, inspectors, console panels and event wiring
 
-import { PATHOGEN_UPGRADES, C2_TECH, C2_BRANCHES, LAB_HUBS, SQUAD_RANKS, ARMORY_GEAR } from './data.js?v=bc36';
+import { PATHOGEN_UPGRADES, C2_TECH, C2_BRANCHES, SQUAD_RANKS, ARMORY_GEAR } from './data.js?v=bc36';
 import {
-  Game, buildNetwork, HOURS_PER_SEC, START_HOURS, COSTS,
-  RECON_RADIUS_KM, RECON_COOLDOWN_H, FOB_UPKEEP, FIN_LOCK_PENALTY, FINANCIAL_HUBS,
+  Game, buildNetwork, HOURS_PER_SEC, COSTS,
+  RECON_RADIUS_KM, FOB_UPKEEP, FIN_LOCK_PENALTY, FINANCIAL_HUBS,
   HQ_RELOCATE_COST, HQ_INFECTION_ALERT, HQ_REVOLT_GRACE_H, AIR_TYPES, AIR_ORDER, MUTATIONS,
-  MORALE_REVOLT, MORALE_RESTORE, MARTIAL_MORALE_DRAIN, MARTIAL_SPREAD_MULT, BASTION_CITY_SHARE, BASTION_COUNT,
-  SURGE_HOURS, STERILE_HOURS, AID_TTL_H, VACCINE_COOLDOWN_H, ORBITAL_COOLDOWN_H, STIMULUS_COOLDOWN_H,
+  MORALE_REVOLT, MARTIAL_MORALE_DRAIN,
+  VACCINE_COOLDOWN_H,
   JET_KILL_RATE, BOMBER_KILL_RATE, ORBITAL_KILL_RATE,
   formatCount, formatFunds, formatExact, pctText, formatClock, formatLat, formatLon,
   formatDuration, pad2, clamp,
-  HQ_RING_KM, HQ_RING_AIR_MULT, SWEEP_H, ARK_FLIGHT_COST, ARK_FLIGHT_MIN_H, ARK_FLIGHT_MAX_H,
+  HQ_RING_KM, SWEEP_H, ARK_FLIGHT_COST, ARK_FLIGHT_MIN_H, ARK_FLIGHT_MAX_H,
   GRANT_COST, GRANT_COOLDOWN_H, RECRUIT_COST, SAMPLE_CURE_BASE, BIO_LAB_MAX, BIO_LAB_COST, BIO_LAB_SAMPLES,
   evaluateCollapseState, COLLAPSE_THRESHOLDS,
   evaluateZoomAudioMix, zoomBandFor, ZOOM_AUDIO_BANDS
@@ -1906,7 +1906,6 @@ function buildAgentsHTML() {
   const labGdp = S.cities.filter(c => c.lab).reduce((a, c) => a + Game.cityGDP(c), 0);
   const avgMorale = Game.globalMorale();
   const deployed = S.who.filter(u => u.status === 'ACTIVE' || u.status === 'EN_ROUTE').length;
-  const avgPanic = Game.avgPanic();
   const confirmed = S.role === 'c2' ? Game.confirmedInfected() : S.totalInfected;
   const confirmedOutbreak = Game.hasConfirmedOutbreak();
 
@@ -3305,15 +3304,6 @@ function closeNationSelect(quiet = false) {
 /* ── DAILY EMERGENCY BROADCAST (FULL CRT FEED + COMPACT BANNER) ──── */
 
 const THREAT_LEVEL = { 'ADVISORY': 0, 'ELEVATED': 1, 'SEVERE': 2, 'BIO-CRITICAL': 3, 'EXTINCTION EVENT': 4 };
-
-function evReasonText(G, code) {
-  try {
-    const E = G && G.state && G.state.newsEngine;
-    const live = E && E.live;
-    if (live && live.reason) return `${live.code || code} // ${live.reason}`;
-  } catch (err) { /* ignore */ }
-  return `${code} // LIVE TELEMETRY WITHIN TIER THRESHOLDS`;
-}
 
 function broadcastTierOf(b) {
   if (b && b.tier != null) return clamp(Math.round(b.tier), 0, 3);
@@ -4782,7 +4772,7 @@ async function boot() {
     handleSquadAction, handleArmory, handleBioLab, syncJcaMeter, jcaView, cancelHqMoveMode,
     HqView, Nation, AI, Mil, openNationSelect, closeNationSelect, showBroadcastFull, dismissBroadcast, ackCompactBroadcast,
     checkBroadcast, queueSave, hydrateSavedOp, renderDiffUI, diffPlateHTML, readDiffPref, writeDiffPref,
-    runAudioTest, stopAudioTest, cycleVolume, Mil, MilView, Cctv, setInspTab, News,
+    runAudioTest, stopAudioTest, cycleVolume, MilView, setInspTab, News,
     evaluateNewsState: () => News.evaluateNewsState(Game),
     evaluateCollapseState: () => evaluateCollapseState(Game), collapseEval: evaluateCollapseState,
     COLLAPSE_THRESHOLDS,

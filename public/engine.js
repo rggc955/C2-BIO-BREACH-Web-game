@@ -9,83 +9,82 @@ import * as Nation from './nation.js?v=bc36';
 import * as News from './news.js?v=bc36';
 import * as AI from './ai.js?v=bc36';
 
-export const START_HOURS = 6;
+const START_HOURS = 6;
 // Slow-burn master clock: 0.40 in-game hours per real second = 60 s per in-game day at 1X (2.5 s per hour),
 // 30 s per day at 2X and 20 s per day at 3X.
 export const HOURS_PER_SEC = 0.40;
-export const WIN_SHARE = 0.80;
-export const COLLAPSE_WIN_SHARE = 0.60;
-export const TRACKED_COUNTRIES = [...new Set(CITY_DEFS.map(d => d[2]))];
-export const COLLAPSE_WIN_COUNT = Math.ceil(TRACKED_COUNTRIES.length * COLLAPSE_WIN_SHARE);
-export const WORLD_POP = CITY_DEFS.reduce((sum, c) => sum + c[6], 0);
+const WIN_SHARE = 0.80;
+const COLLAPSE_WIN_SHARE = 0.60;
+const TRACKED_COUNTRIES = [...new Set(CITY_DEFS.map(d => d[2]))];
+const COLLAPSE_WIN_COUNT = Math.ceil(TRACKED_COUNTRIES.length * COLLAPSE_WIN_SHARE);
+const WORLD_POP = CITY_DEFS.reduce((sum, c) => sum + c[6], 0);
 export const COSTS = { spore: 8, breach: 10, fob: 45, lock: 15, open: 0, strike: 65, recon: 8, surge: 35, stimulus: 25, orbital: 110 };
 
-export const HOSPITAL_REPORT_PREV = 0.02;
-export const LOCKDOWN_INFECTION = 0.35;
-export const LOCKDOWN_PANIC = 40;
-export const ERADICATION_CASES = 0.0004;
+const HOSPITAL_REPORT_PREV = 0.02;
+const LOCKDOWN_INFECTION = 0.35;
+const LOCKDOWN_PANIC = 40;
 export const FOB_UPKEEP = 4;
 /* ── containment balance + executive powers (C2 overhaul) ───────── */
-export const PCR_REPORT_PREV = HOSPITAL_REPORT_PREV * 0.5;
-export const SURGE_HOURS = 120;
-export const SURGE_GROWTH_MULT = 0.30;
-export const SURGE_HEAL_RATE = 0.50;
-export const SURGE_HEAL_FLAT = 0.0012;
-export const FOB_GROWTH_BASE = 0.45;
-export const FOB_HEAL_RATE = 0.32;
-export const FOB_HEAL_FLAT = 0.0020;
-export const WHO_HEAL_RATE = 0.24;
-export const WHO_HEAL_FLAT = 0.0012;
+const PCR_REPORT_PREV = HOSPITAL_REPORT_PREV * 0.5;
+const SURGE_HOURS = 120;
+const SURGE_HEAL_RATE = 0.50;
+const SURGE_HEAL_FLAT = 0.0012;
+const FOB_GROWTH_BASE = 0.45;
+const FOB_HEAL_RATE = 0.32;
+const FOB_HEAL_FLAT = 0.0020;
+const WHO_HEAL_RATE = 0.24;
+const WHO_HEAL_FLAT = 0.0012;
 export const JET_KILL_RATE = 0.45;
 export const BOMBER_KILL_RATE = 0.85;
 export const ORBITAL_KILL_RATE = 0.92;
-export const STERILE_HOURS = 72;
-export const STERILE_GROWTH_MULT = 0.15;
-export const BOUNTY_FUNDS = 40;
-export const AID_AMOUNT = 20;
-export const AID_INTERVAL_H = 40;
-export const AID_TTL_H = 36;
+const STERILE_HOURS = 72;
+const STERILE_GROWTH_MULT = 0.15;
+const BOUNTY_FUNDS = 40;
+const AID_AMOUNT = 20;
+const AID_INTERVAL_H = 40;
+const AID_TTL_H = 36;
 export const VACCINE_COOLDOWN_H = 24;
-export const ORBITAL_COOLDOWN_H = 24;
-export const STIMULUS_COOLDOWN_H = 12;
+const ORBITAL_COOLDOWN_H = 24;
+const STIMULUS_COOLDOWN_H = 12;
 export const FIN_LOCK_PENALTY = 6;
 export const FINANCIAL_HUBS = ['new-york', 'london', 'tokyo', 'shanghai'];
-export const STRIKE_REDUCTION = 0.75;
-export const STRIKE_STABILITY_HIT = 35;
-export const OUTRAGE_HOURS = 120;
-export const OUTRAGE_CURE_MULT = 0.5;
+const STRIKE_REDUCTION = 0.75;
+const STRIKE_STABILITY_HIT = 35;
+const OUTRAGE_HOURS = 120;
+const OUTRAGE_CURE_MULT = 0.5;
 export const RECON_RADIUS_KM = 3000;
-export const RECON_COOLDOWN_H = 6;
-export const AI_FOB_HUBS = ['dubai', 'singapore', 'london', 'atlanta'];
-export const AI_FOB_CAP = 5;
+const RECON_COOLDOWN_H = 6;
+const AI_FOB_HUBS = ['dubai', 'singapore', 'london', 'atlanta'];
+const AI_FOB_CAP = 5;
 const AI_CURE_RESERVE = 25;
 const AI_UPGRADE_CAPS = { mrna: 2, fobScreen: 3, airlift: 2 };
 
 /* ── command HQ, air wing, civil morale, economy, mutations ─────── */
 
-export const HQ_DEFAULT = 'new-york';
+const HQ_DEFAULT = 'new-york';
 export const HQ_RELOCATE_COST = 150;
 export const HQ_INFECTION_ALERT = 0.75;
-export const HQ_FALL_MULT = 0.5;
-export const HQ_AIR_COOLDOWN_MULT = 0.75;
-export const HQ_RECON_COOLDOWN_MULT = 0.75;
-export const HQ_CP_PER_DAY = 3;
+const HQ_FALL_MULT = 0.5;
+const HQ_AIR_COOLDOWN_MULT = 0.75;
+const HQ_RECON_COOLDOWN_MULT = 0.75;
+const HQ_CP_PER_DAY = 3;
 export const HQ_REVOLT_GRACE_H = 24;
 
 /* ── WOTZ ground forces: command ark flight, squad, armory (JCA posture lives in ai.js) ── */
 export const ARK_FLIGHT_COST = 60;
-export const ARK_FLIGHT_SPEED = 1400;            // km per simulated hour
+const ARK_FLIGHT_SPEED = 1400;            // km per simulated hour
 export const ARK_FLIGHT_MIN_H = 2, ARK_FLIGHT_MAX_H = 16;
 export const HQ_RING_KM = 4800;                  // command-ark radar ring radius
-export const HQ_RING_REPORT_MULT = 0.6;          // early-warning report threshold inside the ring
+const HQ_RING_REPORT_MULT = 0.6;          // early-warning report threshold inside the ring
 export const HQ_RING_AIR_MULT = 0.8;             // extra air cooldown cut for sorties inside the ring
-export const BORDER_POSTURE_COST = 0;
 export const GRANT_COST = 30, GRANT_COOLDOWN_H = 24;
 export const SWEEP_H = 4;                        // time on target for a ground sweep
-export const SWEEP_SPEED = 1100;                 // heli km per simulated hour (one way)
-export const SWEEP_TRAVEL_MIN_H = 1.5, SWEEP_TRAVEL_MAX_H = 7;
-export const SWEEP_CURE_MIN = 5, SWEEP_CURE_MAX = 8;
-export const WOUND_RECOVER_H = 36;
+const SWEEP_SPEED = 1100;                 // heli km per simulated hour (one way)
+const SWEEP_TRAVEL_MIN_H = 1.5;
+const SWEEP_TRAVEL_MAX_H = 7;
+const SWEEP_CURE_MIN = 5;
+const SWEEP_CURE_MAX = 8;
+const WOUND_RECOVER_H = 36;
 export const RECRUIT_COST = 35;
 export const SAMPLE_CURE_BASE = 3.2;
 export const BIO_LAB_COST = 40, BIO_LAB_MAX = 3, BIO_LAB_SAMPLES = 2;
@@ -98,14 +97,14 @@ export const AIR_TYPES = {
 export const AIR_ORDER = ['helicopter', 'jet', 'bomber'];
 
 export const MORALE_REVOLT = 25;
-export const MORALE_RESTORE = 40;
+const MORALE_RESTORE = 40;
 export const MARTIAL_MORALE_DRAIN = 4;
-export const MARTIAL_SPREAD_MULT = 0.35;
-export const GDP_COEF = 0.064;
-export const LOCKED_GDP_MULT = 0.30;
-export const REFUGEE_THRESHOLD = 0.50;
-export const BASTION_CITY_SHARE = 0.60;
-export const BASTION_COUNT = 3;
+const MARTIAL_SPREAD_MULT = 0.35;
+const GDP_COEF = 0.064;
+const LOCKED_GDP_MULT = 0.30;
+const REFUGEE_THRESHOLD = 0.50;
+const BASTION_CITY_SHARE = 0.60;
+const BASTION_COUNT = 3;
 
 export const MUTATIONS = [
   { key: 'sprint', name: 'SPRINTING HORDE', desc: 'LOCAL SPREAD +12% PER TIER', max: 2 },
@@ -113,7 +112,7 @@ export const MUTATIONS = [
   { key: 'burst', name: 'SPORE BURST', desc: 'CHANCE TO JUMP CLOSED BORDERS', max: 2 },
   { key: 'frenzy', name: 'FRENZY', desc: 'MORALE DRAIN +28% PER TIER', max: 2 }
 ];
-export const MUTATION_INTERVAL_DAYS = 5;
+const MUTATION_INTERVAL_DAYS = 5;
 
 /* ── formatting helpers ─────────────────────────────────────────── */
 
@@ -157,7 +156,7 @@ export function pctText(prev) {
   return Math.round(p) + '%';
 }
 
-export function clockParts(simHours) {
+function clockParts(simHours) {
   const day = Math.floor(simHours / 24) + 1;
   const hour = Math.floor(simHours % 24);
   const minute = Math.floor((simHours % 1) * 60);
@@ -285,7 +284,7 @@ export function evaluateCollapseState(sim) {
   return out;
 }
 
-export class TacticalAudio {
+class TacticalAudio {
   constructor() {
     this.ctx = null;
     this.master = null;
@@ -2241,9 +2240,9 @@ export class TacticalAudio {
 }
 
 /* ── war-room telemetry constants: region groups, port hubs, black swans ── */
-export const REGION_GROUPS = ['NORTH AMERICA', 'LATAM', 'EUROPE', 'MENA', 'SUB-SAHARAN AFRICA', 'SOUTH/EAST ASIA', 'OCEANIA'];
+const REGION_GROUPS = ['NORTH AMERICA', 'LATAM', 'EUROPE', 'MENA', 'SUB-SAHARAN AFRICA', 'SOUTH/EAST ASIA', 'OCEANIA'];
 const MENA_COUNTRIES = new Set(['Egypt', 'Morocco', 'Algeria', 'Tunisia', 'Libya', 'Israel', 'Iran', 'Iraq', 'Saudi Arabia', 'United Arab Emirates', 'Qatar', 'Kuwait', 'Jordan', 'Lebanon', 'Syria', 'Turkey', 'Yemen', 'Oman', 'Bahrain']);
-export function regionGroupOf(c) {
+function regionGroupOf(c) {
   if (!c) return 'SOUTH/EAST ASIA';
   if (c.region === 'NORTH AMERICA') return 'NORTH AMERICA';
   if (c.region === 'SOUTH AMERICA') return 'LATAM';
@@ -2255,7 +2254,7 @@ export function regionGroupOf(c) {
 }
 const PORT_HUBS = ['new-york', 'los-angeles', 'mexico-city', 'sao-paulo', 'buenos-aires', 'london', 'amsterdam', 'istanbul', 'dubai', 'mumbai', 'singapore', 'hong-kong', 'shanghai', 'tokyo', 'seoul', 'sydney', 'johannesburg', 'lagos', 'cairo'];
 const HUB_CITIES = ['london', 'new-york', 'dubai', 'singapore', 'hong-kong', 'tokyo', 'istanbul', 'cairo', 'lagos', 'sao-paulo', 'mexico-city', 'moscow', 'delhi', 'jakarta'];
-export const BLACK_SWANS = [
+const BLACK_SWANS = [
   { key: 'airborne', name: 'AIRBORNE DRIFT', delta: 'TRANSIT VECTOR ODDS +35% // 72H', hours: 72 },
   { key: 'coldchain', name: 'COLD-CHAIN RESILIENCE', delta: 'FOB + SURGE HEAL -30% // CURE SPEED -20% // 72H', hours: 72 },
   { key: 'neuro', name: 'NEURO-PANIC SURGE', delta: 'GLOBAL MORALE -8 // PANIC +12', hours: 48 },
@@ -2264,7 +2263,7 @@ export const BLACK_SWANS = [
 
 /* ── transient effect presets ────────────────────────────────────── */
 
-export const EFFECT_CFG = {
+const EFFECT_CFG = {
   seed: { duration: 900, r0: 8, r1: 58, color: '220,98,92', alpha: 0.85 },
   strike: { duration: 1280, r0: 10, r1: 112, color: '232,132,86', alpha: 0.95 },
   breach: { duration: 950, r0: 8, r1: 64, color: '218,168,92', alpha: 0.85 },
@@ -2292,7 +2291,7 @@ export const EFFECT_CFG = {
 
 /* ── state factory + network ─────────────────────────────────────── */
 
-export function tierFor(id, pop) {
+function tierFor(id, pop) {
   if (TIER0.has(id)) return 0;
   if (pop >= 8) return 1;
   if (pop >= 4) return 2;
@@ -3687,7 +3686,6 @@ export const Game = {
 
   _updateWhoAgents() {
     const S = this.state;
-    const up = S.upgrades;
     const units = S.who;
 
     // Arrivals
@@ -4780,7 +4778,6 @@ export const Game = {
 
     // 1. Local epidemic dynamics, city self-defense and militias
     const mut = S.mutations;
-    let tickNew = 0;
     for (const c of S.cities) {
       if (c.infected > 4e-6) c.hadCases = true;
       if (c.infected <= 4e-6) {
@@ -4796,7 +4793,6 @@ export const Game = {
       const growth = r * c.infected * Math.max(0, 1 - prev) * dtDays;
       if (growth > 0) {
         c.infected += growth;
-        tickNew += growth;
         S.dailyNew += growth;
         S.totalInfectionsEver += growth;
         S.hadOutbreak = true;
@@ -4923,7 +4919,6 @@ export const Game = {
 
       const isNewCountry = !S.cities.some(c => c.infected > 1e-9 && c.country === dest.country);
       dest.infected += seedAmt;
-      tickNew += seedAmt;
       S.dailyNew += seedAmt;
       S.totalInfectionsEver += seedAmt;
       S.hadOutbreak = true;
@@ -5049,7 +5044,6 @@ export const Game = {
     if (isC2Player) this._updateGovernors();
 
     // 5. Private BioCorp labs (local suppression and readiness)
-    let onlineLabs = 0;
     for (const c of S.cities) {
       if (!c.lab) continue;
       if (c.collapsed) {
@@ -5068,7 +5062,6 @@ export const Game = {
           this.addEffect(c.id, 'lab');
         }
       }
-      if (c.labOnline) onlineLabs++;
     }
 
     // 6. Global cure research (outrage and fog aware)

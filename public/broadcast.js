@@ -465,7 +465,7 @@ function drawCar(c, x, y, len, sc, dir, rnd) {
   circle(c, x + len * 0.22, y + 2 * sc, 6 * sc, '#59636c'); circle(c, x + len * 0.78, y + 2 * sc, 6 * sc, '#59636c');
   q(c, dir > 0 ? x : x + len - 8 * sc, y - bodyH + 12 * sc, 8 * sc, 8 * sc, dir > 0 ? '#d8452f' : '#f1e2b0');
 }
-function drawBus(c, x, y, sc, dir, rnd) {
+function drawBus(c, x, y, sc, dir) {
   const len = 250 * sc, h = 96 * sc;
   rr(c, x, y - h, len, h, 8 * sc); c.fillStyle = '#c9c6b8'; c.fill();
   q(c, x + 4 * sc, y - h + 28 * sc, len - 8 * sc, 22 * sc, '#3b6f8f');
@@ -837,7 +837,7 @@ function sBiolab(c, rnd) {
   for (let i = 0; i < 7; i++) { q(c, 576 + i * 58, 68 + (i % 3) * 6, 46, 52 - (i % 3) * 6, i % 2 ? '#9fb4bd' : '#c7d2cf'); q(c, 582 + i * 58, 84 + (i % 3) * 6, 34, 8, 'rgba(40,60,70,0.4)'); }
   for (let i = 0; i < 5; i++) { q(c, 580 + i * 78, 210 + (i % 2) * 8, 62, 50 - (i % 2) * 8, i % 2 ? '#b9c4bb' : '#8aa2ad'); q(c, 592 + i * 78, 226 + (i % 2) * 8, 38, 7, 'rgba(40,60,70,0.4)'); }
   // scientist in PPE (seen three-quarter from the side/back, dark visor hides the face)
-  const sx = 760, gy = 760, h = 520;
+  const sx = 760, gy = 760;
   ell(c, sx, gy + 6, 130, 24, 'rgba(0,0,0,0.3)');
   c.fillStyle = '#d5e2df';
   c.beginPath(); c.moveTo(sx - 96, gy - 250); c.quadraticCurveTo(sx - 104, gy - 390, sx - 52, gy - 430); c.lineTo(sx + 56, gy - 430); c.quadraticCurveTo(sx + 112, gy - 388, sx + 104, gy - 250); c.quadraticCurveTo(sx + 20, gy - 224, sx - 96, gy - 250); c.closePath(); c.fill();
@@ -921,7 +921,7 @@ function sHazmat(c, rnd) {
    PHASE 3 — FULL COLLAPSE & CHAOS (Emergency / tier 3+)
    ════════════════════════════════════════════════════════════════════ */
 function drawAPC(c, x, y, sc, col, lit) { // side view, facing right, y = ground
-  const L = 470 * sc, H = 150 * sc;
+  const L = 470 * sc;
   ell(c, x + L * 0.5, y + 4 * sc, L * 0.54, 16 * sc, 'rgba(0,0,0,0.55)');
   // tracks
   rr(c, x + 10 * sc, y - 46 * sc, L - 20 * sc, 46 * sc, 23 * sc); c.fillStyle = '#121518'; c.fill();
@@ -943,7 +943,7 @@ function drawAPC(c, x, y, sc, col, lit) { // side view, facing right, y = ground
     q(c, x - 200 * sc, y - 420 * sc, 900 * sc, 520 * sc, rg(c, mx, my, 10, mx, my, 360 * sc, [[0, 'rgba(255,190,90,0.24)'], [1, 'rgba(255,170,70,0)']]));
   }
 }
-function drawShooter(c, x, gy, h, dir, flash, rnd) { // crouched soldier silhouette aiming a rifle, dir = 1 right / -1 left
+function drawShooter(c, x, gy, h, dir, flash) { // crouched soldier silhouette aiming a rifle, dir = 1 right / -1 left
   const col = '#0a0e13';
   c.save(); c.translate(x, gy); c.scale(dir, 1);
   c.fillStyle = col; c.strokeStyle = col; c.lineCap = 'round';

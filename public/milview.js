@@ -376,7 +376,7 @@ function stateOpsHTML(S) {
     const d = Mil.troopDef(k);
     return `<option value="${k}" ${k === form.branch ? 'selected' : ''}>${esc(d.short)} // ${st.staged.troops[k]} STAGED // ${d.men} TROOPS/SQUAD</option>`;
   }).join('');
-  const targetOpts = (arr, label) => arr.map(c => `<option value="${esc(c.id)}" ${c.id === form.target ? 'selected' : ''}>${esc(c.name.toUpperCase())} // ${esc(c.country.toUpperCase())}</option>`).join('');
+  const targetOpts = arr => arr.map(c => `<option value="${esc(c.id)}" ${c.id === form.target ? 'selected' : ''}>${esc(c.name.toUpperCase())} // ${esc(c.country.toUpperCase())}</option>`).join('');
   const dispatchBlock = `<div class="mil-dispatch">
     <div class="mil-sec-head"><span>STEP 4 // DISPATCH &amp; TRANSIT</span><span class="num">STAGED AT ${esc(Mil.cityName(S, originId).toUpperCase())}</span></div>
     <div class="mil-dispatch-grid">

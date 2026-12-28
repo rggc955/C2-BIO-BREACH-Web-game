@@ -128,7 +128,7 @@ function buildStackCfg(S) {
   };
 }
 
-function buildBarsCfg(S) {
+function buildBarsCfg() {
   const rs = Game.regionStats();
   const rows = rs.map(r => ({
     key: r.key, short: SHORT_REGION[r.key] || r.key,
@@ -184,7 +184,7 @@ function buildEconCfg(S) {
   };
 }
 
-function buildRadarCfg(S) {
+function buildRadarCfg() {
   // Cumulative match vector mix (air / sea / land / fomite-local / refugee).
   const vec = Game.vectorShares();
   const axes = VEC_LABELS.map((label, i) => ({ label, value: vec[i] || 0 }));
@@ -582,7 +582,7 @@ function renderPane() {
   syncLive();
 }
 
-export function setStatsTab(key) {
+function setStatsTab(key) {
   if (!TABS.some(t => t.key === key)) return;
   active = key;
   if (!root) return;

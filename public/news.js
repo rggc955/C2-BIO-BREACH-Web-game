@@ -16,9 +16,9 @@ const ENGINE_V = 2;
 const EVAL_STEP_H = 0.5;                 // evaluate at most twice per in-game hour
 const HOLD_DOWN_H = 2;                   // recovery must hold this long before the tier steps down one level
 const RING_MAX = 12;                     // recent-dispatch ring buffer (dedupe window)
-export const CHIME_GUARD_MS = 30000;     // soft ticker chime guard (real time)
-export const TIER_AUDIO_COOLDOWN_MS = [0, 0, 120000, 120000]; // per-tier bulletin voice cooldown (real time)
-export const TIER_AUDIO_COOLDOWN_H = [0, 0, 6, 6];            // per-tier bulletin voice cooldown (in-game hours)
+const CHIME_GUARD_MS = 30000;     // soft ticker chime guard (real time)
+const TIER_AUDIO_COOLDOWN_MS = [0, 0, 120000, 120000]; // per-tier bulletin voice cooldown (real time)
+const TIER_AUDIO_COOLDOWN_H = [0, 0, 6, 6];            // per-tier bulletin voice cooldown (in-game hours)
 const TIER_DISPATCH_H = [12, 8, 6, 4];   // periodic state dispatch cadence per tier (in-game hours)
 
 export const NEWS_TIERS = [
@@ -323,7 +323,7 @@ function stepTier(S, E, ev, opts = {}) {
   return { changed: E.tier !== prevTier, dir: E.tier > prevTier ? 'up' : E.tier < prevTier ? 'down' : null, prevTier };
 }
 
-function effectiveReason(ev, tier, E) {
+function effectiveReason(ev, tier) {
   if (tier === ev.tier) return ev.reason;
   if (tier > ev.tier) return ev.reason;
   return `RECOVERY HOLD // ${NEWS_TIERS[tier].code} // ${ev.reason}`;
@@ -845,7 +845,7 @@ function composeBroadcast(G, S, meta) {
   };
 }
 
-export function buildDailyBroadcast(G, S, dayNumber, ctx = {}) {
+export function buildDailyBroadcast(G, S, dayNumber) {
   const E = ensureEngine(S);
   const ev = evaluateNewsState(G);
   runTick(G, S, E, ev, { rollover: true });   // hysteresis + ticker dispatch/cue for the rollover

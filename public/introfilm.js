@@ -1,7 +1,7 @@
 // GLOBAL C2 // V3.0.1 INTRO FILM — nine code-drawn shots for "The Last Normal Morning".
 // Every picture is drawn in code on a 2D canvas: no bitmaps, no AI images, no painted letters.
 // One light source per shot, flat graphic shapes, layered depth, muted palette (ART-GUIDELINE.md).
-// Exports: FILM_KEYS, drawFilmShot(ctx, W, H, key, t, p, opts), drawTitleBackdrop(ctx, W, H, t, opts).
+// Exports: drawFilmShot(ctx, W, H, key, t, p, opts), drawTitleBackdrop(ctx, W, H, t, opts).
 //   ctx is scaled so 1 unit = 1 CSS pixel. t = local seconds since the shot began. p = 0..1 shot progress.
 // Static layers are cached per key + size + pixel ratio; moving parts are drawn each frame.
 
@@ -11,14 +11,6 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => { t = clamp01(t); return t * t * (3 - 2 * t); };
 const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
 
-// Palette: near-black, slate, umber, smoke, amber, ember, blood, fog. Muted. No neon.
-const P = {
-  void: '#07090b', night: '#0b1014', coal: '#11171b', slate: '#161e23', steel: '#222d33', iron: '#2f3b42',
-  mist: '#56646a', fog: '#9aa49f', pale: '#c6cdc5', bone: '#d9d6c8', dust: '#8f948a',
-  umber: '#241d19', brown: '#382b22', timber: '#4b382a', rust: '#6b3a26', ember: '#c9582a', orange: '#d9792f',
-  amber: '#d79a36', gold: '#b07f2e', blood: '#8f2a24', red: '#b23a30', crimson: '#6e1f1c', wine: '#4a1615',
-  moss: '#2e3b31', pine: '#1c2a25', olive: '#3d4a3a', teal: '#27414a', dusk: '#22303b', blue: '#2c3f4f', cold: '#7f97a6'
-};
 // RGB triplets for light pools and fog. Always tied to a visible source.
 const G = {
   amber: '215,154,54', fire: '232,130,58', ember: '201,88,42', red: '190,64,50',
@@ -998,7 +990,7 @@ const SHOTS = {
       ln(c, W * 0.10, H * 0.46, W * 0.155, H * 0.99, '#060b0e', Math.max(3, W * 0.009));
       ln(c, W * 0.13, H * 0.46, W * 0.255, H * 0.96, '#070c10', Math.max(2.5, W * 0.007));
     },
-    dyn(c, W, H, t, p, rm) {
+    dyn(c, W, H, t) {
       // tiny life on a few normal monitors
       const live = [1, 4, 6, 9, 12];
       for (const i of live) {
@@ -1716,8 +1708,6 @@ const MAP_PIPS = [
 // [pip index A, pip index B, arc start time (s)]
 const MAP_ARCS = [[0, 6, 1.9], [6, 11, 2.2], [5, 18, 2.5], [16, 19, 2.9], [9, 12, 2.4], [7, 14, 2.7], [13, 19, 3.0], [2, 3, 2.1]];
 
-export const FILM_KEYS = ['dawn_city', 'platform', 'hospital', 'newsdesk', 'map_table', 'convoy', 'barricade', 'checkpoint', 'lone_street'];
-
 const LAYERS = new Map();
 function getLayer(key, W, H, k, drawStatic) {
   const kk = key + ':' + Math.round(W) + 'x' + Math.round(H) + '@' + k.toFixed(2);
@@ -1822,10 +1812,6 @@ function endDotSprite() {
 }
 function pathQuad(c, a, b, d, e) {
   c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d[0], d[1]); c.lineTo(e[0], e[1]); c.closePath();
-}
-function endGeom(W, H) {
-  const portrait = H > W * 1.05;
-  return { portrait, hz: H * (portrait ? 0.6 : 0.585), f: Math.min(W, H) * (portrait ? 1.14 : 1.2) };
 }
 function drawEndStatic(c, W, H) {
   const rnd = mulberry(9091);

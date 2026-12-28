@@ -8,7 +8,7 @@ export const NETWORK_LONG = 'GNN-7 // GLOBAL NEWS NETWORK';
 export const ANCHOR_NAME = 'HALEY VOSS';
 export const ANCHOR_SIGN_OFF = 'Stay ahead of it.';
 export const WIRE_SERVICE = 'MERIDIAN WIRE';
-export const LANES = Object.freeze({ WIRE: 'WIRE', GRID: 'GRID', MARKET: 'MARKET', WEATHER: 'WEATHER', DESK: 'DESK' });
+const LANES = Object.freeze({ WIRE: 'WIRE', GRID: 'GRID', MARKET: 'MARKET', WEATHER: 'WEATHER', DESK: 'DESK' });
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const num = (v, d = 0) => (typeof v === 'number' && isFinite(v) ? v : d);
@@ -142,12 +142,7 @@ export function weatherBrief(city, simHours) {
   return `${w.word} // VIS ${visKmText(w.vis)} // WIND ${pad3(w.dir)}/${pad2(w.spd)}${w.gust ? 'G' + pad2(w.gust) : ''} KT // ${w.temp} C`;
 }
 
-export function ambientWire(city, simHours) {
-  const w = weatherFor(city, simHours);
-  return `WEATHER // ${cityName(city)} ${w.station} // ${w.word} // VIS ${visKmText(w.vis)} // WIND ${pad3(w.dir)}/${pad2(w.spd)} KT // ${w.temp} C`;
-}
-
-export function ambientWireItem(city, simHours) {
+function ambientWireItem(city, simHours) {
   const w = weatherFor(city, simHours);
   return { lane: LANES.WEATHER, text: `${cityName(city)} ${w.station} // ${w.word} // VIS ${visKmText(w.vis)} // WIND ${pad3(w.dir)}/${pad2(w.spd)} KT // ${w.temp} C` };
 }
@@ -200,10 +195,6 @@ export function wireDeskItems(S, count = 8) {
   const ordered = out.slice(rot).concat(out.slice(0, rot));
   const n = clamp(Math.round(num(count, 8)), 1, ordered.length);
   return ordered.slice(0, n);
-}
-
-export function wireDeskLines(S, count = 8) {
-  return wireDeskItems(S, count).map(it => `${it.lane} // ${it.text}`);
 }
 
 /* ── SITREP + ons air copy ────────────────────────────────────────── */
@@ -307,8 +298,3 @@ export function frontPageHeadline(S, winner, score) {
   };
 }
 
-export function rolePromise(role) {
-  return role === 'pathogen'
-    ? 'One strain. Seed quietly and evolve ahead of the cure.'
-    : 'One desk. Find the cluster before it crosses a border.';
-}

@@ -61,7 +61,7 @@ const COL = {
 };
 
 /* ───────────────────────── stage ───────────────────────── */
-export function stageFor(W, H) {
+function stageFor(W, H) {
   const portrait = H > W * 1.05;
   const Hf = portrait ? clamp(W * 0.44, H * 0.21, H * 0.34) : clamp(W * 0.42, H * 0.24, H * 0.46);
   const gy = portrait ? H * 0.70 : H * 0.78;
@@ -364,7 +364,7 @@ function drawFog(ctx, st, t, front) {
 }
 
 /* ───────────────────────── soldier ───────────────────────── */
-export function soldierAt(t, st) {
+function soldierAt(t, st) {
   const h = st.Hf, gy = st.gy;
   const walkT = clamp((t - 0.50) / 0.86, 0, 1);
   const walkE = easeInOutSine(walkT);
@@ -570,7 +570,7 @@ function drawSoldier(ctx, st, P, lk) {
 }
 
 /* ───────────────────────── infected ───────────────────────── */
-export function infectedAt(t, st) {
+function infectedAt(t, st) {
   const h = st.Hf, gy = st.gy;
   const appK = clamp((t - 0.50) / 1.06, 0, 1);
   const lurchK = smooth((t - 1.60) / 0.10);
@@ -770,7 +770,7 @@ export function drawKill2(ctx, W, H, t, opts = {}) {
   t = clamp(t, 0, KILL2.DUR);
   const reduced = !!opts.reducedMotion;
   const st = stageFor(W, H);
-  const { Hf, gy, horizonY, tx, sx, lampX, lampY, poleX, unit } = st;
+  const { Hf, gy, horizonY, tx, sx, lampX, lampY, unit } = st;
   const h = Hf;
 
   const lk = lampLevel(t);

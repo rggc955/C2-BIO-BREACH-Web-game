@@ -10,17 +10,8 @@ const DW = 1600, DH = 1000, TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, k) => a + (b - a) * k;
 const fract = (x) => x - Math.floor(x);
-const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 
 // Game palette only. No neon, no purple.
-const P = {
-  void: '#07090b', night: '#0a1014', coal: '#10171b', slate: '#161e23', steel: '#222d33', iron: '#2f3b42',
-  mist: '#4d5c63', fog: '#8d9894', pale: '#c6cdc5', bone: '#dcd8c8',
-  umber: '#241d19', brown: '#382b22', timber: '#4b382a', rust: '#6b3a26',
-  amber: '#d79a36', gold: '#b07f2e', ember: '#c9582a', orange: '#d9792f',
-  blood: '#8f2a24', red: '#b23a30', crimson: '#6e1f1c', wine: '#4a1615',
-  teal: '#27414a', cold: '#7f97a6', green: '#3f6a55', moss: '#2e3b31', pine: '#1c2a25'
-};
 
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rng(seed) {
@@ -276,7 +267,7 @@ function paintHarbour(c) {
   vig(c, 0.42, 860, 520);
 }
 
-function drawHarbourDyn(c, t, p) {
+function drawHarbourDyn(c, t) {
   const fx = Math.sin(t * 0.16) * 60;
   hazeBand(c, -80 + fx, 600, 1760, 84, '196,204,196', 0.10);
   hazeBand(c, -80 - fx * 0.6, 706, 1760, 70, '196,204,196', 0.07);
@@ -468,7 +459,7 @@ function paintSubway(c) {
   vig(c, 0.5, 820, 470);
 }
 
-function drawSubwayDyn(c, t, p) {
+function drawSubwayDyn(c, t) {
   // emergency lamp flicker (subtle, slow, with a rare dip)
   const dip = Math.sin(t * 1.7 + 0.4) > 0.965 ? 0.55 : 1;
   const fl = (0.88 + 0.08 * Math.sin(t * 9.1) + 0.04 * Math.sin(t * 17.3)) * dip;
@@ -625,7 +616,7 @@ function paintRiot(c) {
   vig(c, 0.5, 780, 520);
 }
 
-function drawRiotDyn(c, t, p) {
+function drawRiotDyn(c, t) {
   // firelight flicker on the plaza
   glow(c, 664, 690, 320, 150, '232,130,58', 0.10 + 0.03 * Math.sin(t * 11.3) + 0.02 * Math.sin(t * 17.7));
   // smoke column (leans right with the wind)
@@ -815,7 +806,7 @@ function paintLab(c) {
   vig(c, 0.55, 760, 480);
 }
 
-function drawLabDyn(c, t, p) {
+function drawLabDyn(c, t) {
   // vial glow breathing (the sample)
   glow(c, 803, 550, 86, 96, '230,176,92', 0.16 + 0.05 * Math.sin(t * 1.6));
   // bubbles inside the vial
@@ -1138,7 +1129,7 @@ function paintTower(c) {
   vig(c, 0.5, 830, 430);
 }
 
-function drawTowerDyn(c, t, p) {
+function drawTowerDyn(c, t) {
   // top beacon pulse (2.4 s cycle); mid + platform beacons steady low
   const a1 = Math.pow(Math.max(0, Math.sin(t * TAU / 2.4)), 4);
   glow(c, 848, 112, 62, 62, '214,74,56', 0.22 + 0.42 * a1);

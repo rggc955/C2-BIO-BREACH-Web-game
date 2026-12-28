@@ -12,8 +12,7 @@ const sum = arr => arr.reduce((a, b) => a + b, 0);
 
 export const READINESS = ['ADVISORY', 'ELEVATED', 'SEVERE', 'BIO-CRITICAL', 'EXTINCTION EVENT'];
 export const PHASE_NAMES = ['PHASE I // QUIET COUNTDOWN', 'PHASE II // DOMESTIC CLUSTERS', 'PHASE III // REGIONAL COLLAPSE', 'PHASE IV // GLOBAL THEATER WAR'];
-export const PHASE_SPANS = ['DAYS 01-05', 'DAYS 06-14', 'DAYS 15-30', 'DAY 31+'];
-export const PHASE_GROWTH = [0.70, 0.90, 1.00, 1.05];
+const PHASE_GROWTH = [0.70, 0.90, 1.00, 1.05];
 
 /* ── difficulty tiers: one static rule set read inside the existing sim tick ── */
 
@@ -106,7 +105,7 @@ export function difficultyOf(S) {
   return DIFFICULTY_CONFIG[normalizeDifficulty(S)];
 }
 
-export function phaseOfDay(day, S) {
+function phaseOfDay(day, S) {
   const d = Math.max(1, day || 1);
   const p1 = difficultyOf(S).preCrisisDays;
   if (d <= p1) return 1;
@@ -327,13 +326,13 @@ export const NATION_ORDER = [
 const CITY_POP = new Map();
 for (const d of CITY_DEFS) CITY_POP.set(d[0], d[6]);
 
-export function popOfCountry(country) {
+function popOfCountry(country) {
   let p = 0;
   for (const d of CITY_DEFS) if (d[2] === country) p += d[6];
   return p;
 }
 
-export function demandOf(pop) {
+function demandOf(pop) {
   return { mw: Math.round(pop * 8.5 + 30), ml: Math.round(pop * 2.6 + 8) };
 }
 
@@ -351,10 +350,6 @@ export function nationCatalog(diffKey) {
       cities: CITY_DEFS.filter(c => c[2] === key).length
     };
   });
-}
-
-export function cityCountOf(S, key) {
-  return S && Array.isArray(S.cities) ? S.cities.filter(c => c.country === key).length : 0;
 }
 
 function defaultNationKey(S) {
@@ -387,13 +382,6 @@ export const WATER_PLANTS = [
   { key: 'chlorination', name: 'EMERGENCY CHLORINATION', add: 8, unit: 'ML/d', cost: 32, max: 5, desc: 'Filtration stations. Cuts contamination risk.' }
 ];
 
-export const UNIT_TIERS = [
-  { tier: 1, name: 'TIER 1 // LOCAL LAW ENFORCEMENT', sub: 'DAYS 1+ // LOW COST // LOW COLLATERAL' },
-  { tier: 2, name: 'TIER 2 // DOMESTIC MOBILIZATION', sub: 'ESCALATION // GUARD, CURFEW, CBRN' },
-  { tier: 3, name: 'TIER 3 // CONVENTIONAL MILITARY & ARMOR', sub: 'MAJOR OUTBREAKS // HEAVY CASUALTY RISK REDUCTION' },
-  { tier: 4, name: 'TIER 4 // STRATEGIC AIR POWER & TOTAL WAR', sub: 'LATE GAME // DRONES, AIR WING, CONTINUITY OF GOVERNMENT' }
-];
-
 export const UNITS = [
   { key: 'police', tier: 1, code: 'BP', name: 'BEAT POLICE / PATROL UNITS', cost: 25, men: 8, upkeep: 1.2, fuel: 0, equip: 0.2, max: 8, desc: 'Basic street presence. Unrest -2 per unit. No lethal escalation.' },
   { key: 'riot', tier: 1, code: 'RP', name: 'RIOT POLICE', cost: 40, men: 10, upkeep: 2.0, fuel: 0.2, equip: 0.4, max: 6, desc: 'Shields, tear gas, water cannons. Unrest -5 per unit. Breaks early looting.' },
@@ -417,11 +405,11 @@ export const MANDATES = {
 
 export const AGENCY_FOUND_COST = 150;
 export const AGENCY_FOUND_CLOUT = 15;
-export const BOND_AMOUNT = 250;
+const BOND_AMOUNT = 250;
 
 /* ── agencies: charter → procure → staff (replaces the old CDC/WHO upgrade buttons) ── */
 
-export const AGENCY_CATALOG = {
+const AGENCY_CATALOG = {
   cdc: {
     key: 'cdc', name: 'CDC // DOMESTIC DISEASE CONTROL', short: 'CDC', desks: 4, foundCost: 140, foundClout: 12, upkeep: 8,
     desc: 'Domestic testing, contact tracing and hospital surge. Charter the HQ, equip it, then staff it: empty desks produce almost nothing.'
@@ -456,10 +444,9 @@ export const STAFF_TIERS = {
   2: { tier: 2, name: 'SENIOR', short: 'SR', skill: 2, bonus: 38, salary: 3.6 },
   3: { tier: 3, name: 'LEAD DIRECTOR', short: 'LEAD', skill: 3, bonus: 70, salary: 6.0 }
 };
-export const STAFF_ROLE_ORDER = ['viro', 'lab', 'medic'];
-export const POACH_FEE_MULT = 1.35;
+const STAFF_ROLE_ORDER = ['viro', 'lab', 'medic'];
 export const AGENCY_UPKEEP_CUSTOM = 6;
-export const TALENT_POOL_SIZE = 6;
+const TALENT_POOL_SIZE = 6;
 
 const STAFF_FIRST = ['MIRA', 'OWEN', 'PRIYA', 'KAEL', 'NADIA', 'TOMAS', 'INGRID', 'DIEGO', 'AMARA', 'HARUTO', 'LENA', 'RASHID', 'SOFIA', 'ELIAS', 'YARA', 'MARCUS', 'ANIKA', 'JONAS', 'TALIA', 'VIKRAM'];
 const STAFF_LAST = ['OKONKWO', 'HALVORSEN', 'RAY', 'MERCER', 'KOWALSKI', 'IBARRA', 'LINDQVIST', 'SATO', 'VENTER', 'NAZARI', 'DUMONT', 'ARORA', 'CAMPOS', 'BRENNER', 'MORALES', 'CHEN', 'ADEYEMI', 'VOSS', 'KAPOOR', 'TREMBLAY'];
@@ -716,7 +703,7 @@ export function allAgencies(S) {
   return out;
 }
 
-export function agencyOf(S, id) {
+function agencyOf(S, id) {
   const C = S && S.coalition;
   if (!C) return null;
   if (id === 'cdc' || id === 'who') return C.agencies ? C.agencies[id] || null : null;
@@ -839,13 +826,13 @@ export function agencySummary(S) {
 
 /* ── consent: you command only your home seat; foreign orders need relations ── */
 
-export function tierOf(S, mandate) {
+function tierOf(S, mandate) {
   const c = S && S.coalition && Array.isArray(S.coalition.custom) ? S.coalition.custom.find(x => x.mandate === mandate) : null;
   if (!c || !c.chartered) return 0;
   return agencyMetrics(S, c).tier;
 }
 
-export function memberOf(S, country) {
+function memberOf(S, country) {
   return !!(S && S.coalition && S.coalition.members.some(m => m.country === country));
 }
 
@@ -899,7 +886,7 @@ export function refreshGrids(S) {
   w.reservePct = Math.round((w.capacityML / Math.max(1, w.demandML) - 1) * 100);
 }
 
-export function refreshForces(S) {
+function refreshForces(S) {
   const F = S && S.forces;
   if (!F) return;
   const cfg = difficultyOf(S);
@@ -1119,15 +1106,7 @@ export function homeLost(S) {
   return !(bunker || relocated);
 }
 
-export function homeInfectedShare(S) {
-  const N = S && S.nation;
-  if (!N || !S.cities) return 0;
-  let inf = 0, pop = 0;
-  for (const c of S.cities) if (c.country === N.key) { inf += c.infected; pop += c.pop; }
-  return pop > 0 ? inf / pop : 0;
-}
-
-export function creditRatingFor(debt, gdp) {
+function creditRatingFor(debt, gdp) {
   const ratio = debt / Math.max(1, (gdp || 1) * 30);
   if (ratio < 0.05) return 'AAA';
   if (ratio < 0.12) return 'AA';
@@ -1341,7 +1320,6 @@ export function onNewDay(G, dayNumber) {
   /* 2. forces stocks / upkeep (needed by budget) */
   const F = S.forces;
   refreshForces(S);
-  const U = F.units;
   N.fuelStock = clamp(N.fuelStock + F.fuelProd - F.fuelUse, 0, 100);
   N.equipmentStock = clamp(N.equipmentStock + F.equipProd - F.equipUse, 0, 100);
   const stallFuel = F.fuelUse > 0.01 && N.fuelStock <= 0.6 && F.fuelProd < F.fuelUse;
@@ -1569,7 +1547,6 @@ function updateEconomy(G, S, dayNumber, ctx) {
   const cfg = difficultyOf(S);
   const sc = cfg.supplyCascade;
   const N_s = N.sectors;
-  const pd = demandOf(N.pop);
 
   // Supply chain integrity (tier multiplier drives collapse cascades)
   const supplyTarget = clamp(
@@ -1782,7 +1759,7 @@ function applyDiplo(G, S, d) {
   if (G.audio && G.audio.radio) G.audio.radio();
 }
 
-export function processDiplo(G, S) {
+function processDiplo(G, S) {
   const M = S && S.military;
   if (!M || !Array.isArray(M.diplo) || !M.diplo.length) return;
   for (let i = M.diplo.length - 1; i >= 0; i--) {

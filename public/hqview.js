@@ -193,9 +193,6 @@ function slotRow(name, meta, pct, eta, tone = 'steel') {
   </div>`;
 }
 
-function grpHtml(title, right = '') {
-  return `<div class="pr-grp-h"><span>${title}</span>${right ? `<em class="num">${right}</em>` : ''}</div>`;
-}
 function noteHtml(text, tone = '') {
   return `<p class="pr-note num"${tone ? ` data-tone="${tone}"` : ''}>${text}</p>`;
 }
@@ -512,7 +509,6 @@ function convoysHTML(S) {
   const stagedTroops = Mil.TROOP_ORDER.filter(k => (st.staged.troops[k] || 0) > 0).map(k => `${Mil.troopDef(k).short} ×${st.staged.troops[k]}`).join(' · ');
   const stagedVeh = Mil.VEHICLE_ORDER.filter(k => (st.staged.vehicles[k] || 0) > 0).map(k => `${Mil.vehicleDef(k).short} ×${st.staged.vehicles[k]}`).join(' · ');
   const transitTroops = convoys.reduce((a, c) => a + (c.personnel || 0), 0);
-  const planMeta = (stagedTroops || 'NO TROOPS STAGED') + (stagedVeh ? ` // ${stagedVeh}` : '');
   return `
   <div class="hq-kpis hq-kpis-4">
     ${rowKpi('IN TRANSIT', String(convoys.length), `TRANSIT [${convoys.length}]`, convoys.length ? 'info' : 'steel')}
@@ -1081,8 +1077,6 @@ function reqForce(S, r, p) {
     const fac = Mil.FACILITIES[def.facility];
     const built = st.facilities[def.facility];
     const cap = Mil.stateCapacity(S, st);
-    const staged = st.staged.vehicles[vkey] || 0;
-    const pend = (M.orders || []).filter(o => o.kind === 'vehicle' && o.key === vkey).length;
     const afford = Math.max(1, Math.floor((S.funds || 0) / Math.max(1, def.cost)));
     const maxQty = Math.max(1, Math.min(3, afford));
     const qty = clamp(Number(r.qty) || 1, 1, maxQty);
@@ -1211,7 +1205,7 @@ function reqEco(S, r, p) {
       pv: ['AGENCY HQ FOUNDED // ONLINE', `DESKS +${meta.desks}`, `DAILY BURN +$${meta.upkeep}M/D`, `UNLOCKS ${meta.short} HARDWARE IN [HARDWARE]`, `UNLOCKS ${meta.desks} DESKS IN [STAFF]`],
       bn, enabled: !bn.some(x => x.tone === 'bad'),
       holdLabel: `HOLD TO AUTHORIZE // CHARTER $${meta.foundCost}M`,
-      run: (S2) => ({ res: Nation.action(Game, isCharter ? 'agency_charter' : 'agency_found', isCharter ? { agency: agRef } : { mandate: mandateKey }) }),
+      run: () => ({ res: Nation.action(Game, isCharter ? 'agency_charter' : 'agency_found', isCharter ? { agency: agRef } : { mandate: mandateKey }) }),
       receipt: () => `${meta.short} CHARTERED // HQ FOUNDED // NOW PROCURE & STAFF`
     };
   }
@@ -1240,7 +1234,7 @@ function reqEco(S, r, p) {
       costs: [['TREASURY', `-$${it.cost}M`, 'warn']], eta: `${it.hours}H`, pv, bn,
       enabled: !bn.some(x => x.tone === 'bad'),
       holdLabel: `HOLD TO AUTHORIZE // ORDER $${it.cost}M`,
-      run: (S2) => ({ res: Nation.action(Game, 'agency_order', { agency: ag.id, item: it.key }) }),
+      run: () => ({ res: Nation.action(Game, 'agency_order', { agency: ag.id, item: it.key }) }),
       receipt: () => `${Nation.agencyShort(ag)} // ${it.short} ORDERED // ETA ${it.hours}H`
     };
   }
@@ -1277,7 +1271,7 @@ function reqEco(S, r, p) {
       area, act: mode === 'poach' ? 'agency_poach' : 'agency_dismiss', kicker: `ECONOMY / AGENCIES // STAFF // ${Nation.agencyShort(ag).toUpperCase()}`, title: `${person.name} // ${role ? role.short : person.role}`, desc: role ? role.desc : '',
       costs, eta: 'INSTANT', pv, bn, controls, enabled: !bn.some(x => x.tone === 'bad'),
       holdLabel: mode === 'poach' ? `HOLD TO AUTHORIZE // POACH $${fee}M` : 'HOLD TO AUTHORIZE // DISMISS FROM DESK',
-      run: (S2) => ({ res: mode === 'poach' ? Nation.action(Game, 'agency_poach', { agency: targetId, from: ag.id, staff: person.id }) : Nation.action(Game, 'agency_dismiss', { agency: ag.id, staff: person.id }) }),
+      run: () => ({ res: mode === 'poach' ? Nation.action(Game, 'agency_poach', { agency: targetId, from: ag.id, staff: person.id }) : Nation.action(Game, 'agency_dismiss', { agency: ag.id, staff: person.id }) }),
       receipt: () => mode === 'poach' ? `${person.name} POACHED > ${t ? Nation.agencyShort(t).toUpperCase() : ''}` : `${person.name} DISMISSED // DESK FREED`
     };
   }
@@ -1304,7 +1298,7 @@ function reqEco(S, r, p) {
       controls: targets.length ? selHTML('agency', 'ASSIGN TO', targets.map(t2 => [t2.id, `${Nation.agencyShort(t2)} // ${(t2.staff || []).length}/${t2.desks || 4} DESKS`]), targetId) : '',
       enabled: !bn.some(x => x.tone === 'bad'),
       holdLabel: `HOLD TO AUTHORIZE // HIRE $${c.bonus}M`,
-      run: (S2) => ({ res: Nation.action(Game, 'agency_hire', { agency: targetId, cand: c.id }) }),
+      run: () => ({ res: Nation.action(Game, 'agency_hire', { agency: targetId, cand: c.id }) }),
       receipt: () => `${c.name} HIRED // ${t ? Nation.agencyShort(t).toUpperCase() : ''} // DESK FILLED`
     };
   }
@@ -1340,7 +1334,7 @@ function reqGrid(S, r, p) {
       costs: [['TREASURY', `-$${cost}M`, 'warn']], eta: 'IMMEDIATE', pv, bn,
       enabled: !bn.some(x => x.tone === 'bad'),
       holdLabel: maxed ? 'BUILD LIMIT REACHED' : `HOLD TO AUTHORIZE // BUILD $${cost}M`,
-      run: (S2) => ({ res: Nation.action(Game, 'grid_build', { grid: gridKey, type: def.key }) }),
+      run: () => ({ res: Nation.action(Game, 'grid_build', { grid: gridKey, type: def.key }) }),
       receipt: () => `${def.name} ONLINE // -$${cost}M // ${gl} GRID SYNCED`
     };
   }
@@ -1357,7 +1351,7 @@ function reqGrid(S, r, p) {
       costs: [['TREASURY', `-$${cost}M`, 'warn']], eta: 'IMMEDIATE',
       pv: [`FORTIFICATION TIER ${lvl}/3 → ${Math.min(3, lvl + 1)}/3`, 'SABOTAGE RESISTANCE UP', 'STORM & OUTAGE LOSSES REDUCED'],
       bn, enabled: !bn.some(x => x.tone === 'bad'), holdLabel: maxed ? 'FORTIFICATION MAXED' : `HOLD TO AUTHORIZE // HARDEN $${cost}M`,
-      run: (S2) => ({ res: Nation.action(Game, 'grid_harden', { grid: gridKey }) }),
+      run: () => ({ res: Nation.action(Game, 'grid_harden', { grid: gridKey }) }),
       receipt: () => `${gl} NODES HARDENED // TIER ${Math.min(3, lvl + 1)}/3`
     };
   }
@@ -1373,7 +1367,7 @@ function reqGrid(S, r, p) {
       costs: [['TREASURY', `-$${Nation.GRID_CREW_COST}M`, 'warn']], eta: 'IMMEDIATE',
       pv: [`REPAIR CREWS ${crews}/3 → ${Math.min(3, crews + 1)}/3`, 'RESTORATION RATE +35%', `DAMAGE NOW ${power ? r0(G2.damage) + ' MW' : r0(G2.damage) + ' ML/D'}`],
       bn, enabled: !bn.some(x => x.tone === 'bad'), holdLabel: maxed ? 'CREWS AT MAX (3)' : `HOLD TO AUTHORIZE // HIRE $${Nation.GRID_CREW_COST}M`,
-      run: (S2) => ({ res: Nation.action(Game, 'grid_crews', { grid: gridKey }) }),
+      run: () => ({ res: Nation.action(Game, 'grid_crews', { grid: gridKey }) }),
       receipt: () => `${gl} REPAIR CREW HIRED // ${Math.min(3, crews + 1)}/3 ON ROLL`
     };
   }
@@ -1390,7 +1384,7 @@ function reqGrid(S, r, p) {
       area, act: 'grid_repair', kicker: `GRIDS // REPAIRS // ${gl} OUTAGE`, title: `EMERGENCY ${gl} REPAIR`, desc: 'Dispatch an emergency repair crew to restore capacity and stability immediately.',
       costs: [['TREASURY', `-$${Nation.GRID_REPAIR_COST}M`, 'warn']], eta: 'IMMEDIATE', pv, bn,
       enabled: !bn.some(x => x.tone === 'bad'), holdLabel: hasDamage ? `HOLD TO AUTHORIZE // REPAIR $${Nation.GRID_REPAIR_COST}M` : 'NO GRID DAMAGE',
-      run: (S2) => ({ res: Nation.action(Game, 'grid_repair', { grid: gridKey }) }),
+      run: () => ({ res: Nation.action(Game, 'grid_repair', { grid: gridKey }) }),
       receipt: () => `${gl} GRID EMERGENCY REPAIR // CAPACITY RESTORED`
     };
   }
@@ -1405,7 +1399,7 @@ function reqGrid(S, r, p) {
       costs: [['TREASURY', `-$${Nation.CHLORINATE_COST}M`, 'warn']], eta: 'IMMEDIATE',
       pv: [`CONTAMINATION ${cont}% → ${Math.max(0, cont - 28)}%`, `CLEAN WATER PRESSURE ${kpi.press}%`, 'SECONDARY DISEASE RISK CUT'],
       bn, enabled: !bn.some(x => x.tone === 'bad'), holdLabel: cont > 0 ? `HOLD TO AUTHORIZE // CHLORINATE $${Nation.CHLORINATE_COST}M` : 'RESERVOIRS CLEAN',
-      run: (S2) => ({ res: Nation.action(Game, 'grid_chlorinate', { grid: 'water' }) }),
+      run: () => ({ res: Nation.action(Game, 'grid_chlorinate', { grid: 'water' }) }),
       receipt: () => `CHLORINATION RUN COMPLETE // CONTAMINATION -28%`
     };
   }
@@ -1418,7 +1412,7 @@ function reqCoal(S, r, p) {
   const country = p.slice(2).join(':');
   if (!country) return null;
   const name = country.toUpperCase();
-  const C = S.coalition, N = S.nation;
+  const C = S.coalition;
   const pop = S.cities.filter(c => c.country === country).reduce((a, c) => a + c.pop, 0);
   const isMember = C.members.some(m => m.country === country);
 
@@ -1432,7 +1426,7 @@ function reqCoal(S, r, p) {
       costs: [['TREASURY', '-$25M', 'warn']], eta: `${Nation.DIPLO_HOURS.support}H`,
       pv: [`RELATION ${r0(m ? m.relation : 0)} → ${Math.min(100, r0((m ? m.relation : 0) + 16))}`, `MORALE +6 IN ${name}`, 'COALITION COHESION UP', `ENVOY ETA ${Nation.DIPLO_HOURS.support}H`],
       bn, enabled: !bn.some(x => x.tone === 'bad'), holdLabel: 'HOLD TO AUTHORIZE // SUPPORT $25M',
-      run: (S2) => ({ res: Nation.action(Game, 'diplo', { country, kind: 'support' }) }),
+      run: () => ({ res: Nation.action(Game, 'diplo', { country, kind: 'support' }) }),
       receipt: () => `SUPPORT PACKAGE TO ${name} // -$25M`
     };
   }
@@ -1442,9 +1436,7 @@ function reqCoal(S, r, p) {
     const cfg = Nation.difficultyOf(S);
     const phase = (S.escalation && S.escalation.phase) || 1;
     const needInvite = Math.round(((phase >= 3) ? 50 : 60) * cfg.inviteNeed);
-    const consentNeed = Math.round((cfg.consentRel || 55) * (phase >= 3 ? 0.9 : 1));
     const rel = r0(Nation.relationOf(S, country));
-    const gate = Nation.consentOf(S, country);
     const aiSt = S.aiNations && S.aiNations.countries ? S.aiNations.countries[country] : null;
     const aidReq = !!(aiSt && aiSt.aid);
     const actions = ['grant', 'aid', 'intel', 'invite'];
@@ -1488,7 +1480,7 @@ function reqCoal(S, r, p) {
       controls: selHTML('action', 'DIPLOMATIC INSTRUMENT', [['grant', labels.grant], ['aid', labels.aid + (aidReq ? ' // REQUESTED' : '')], ['intel', labels.intel], ['invite', labels.invite]], action),
       enabled: !bn.some(x => x.tone === 'bad'),
       holdLabel: action === 'intel' ? 'HOLD TO AUTHORIZE // INTEL SHARE' : action === 'invite' ? 'HOLD TO AUTHORIZE // SEND INVITATION' : action === 'aid' ? 'HOLD TO AUTHORIZE // AID $30M' : 'HOLD TO AUTHORIZE // GRANT $40M',
-      run: (S2) => ({ res: Nation.action(Game, 'diplo', { country, kind: action }) }),
+      run: () => ({ res: Nation.action(Game, 'diplo', { country, kind: action }) }),
       receipt: () => `${labels[action]} > ${name} // ENVOY DISPATCHED`
     };
   }
@@ -1988,7 +1980,7 @@ if (typeof window !== 'undefined' && !window.__gc2HqHoldBound) {
     }
   };
   window.addEventListener('pointerup', endPointer, true);
-  window.addEventListener('pointercancel', e => { touchDown = false; lastTouchAt = performance.now(); cancelHold(); }, true);
+  window.addEventListener('pointercancel', () => { touchDown = false; lastTouchAt = performance.now(); cancelHold(); }, true);
   window.addEventListener('touchmove', e => {
     const t = e.target;
     if (t && t.closest && t.closest('.hq-root')) { lastTouchAt = performance.now(); }

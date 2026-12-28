@@ -3,7 +3,7 @@
 
 import * as d3 from './vendor/d3-geo.js?v=bc36';
 import * as topojson from './vendor/topojson-client.js?v=bc36';
-import { Game, clamp, smoothstep, HQ_RING_KM, HQ_RING_AIR_MULT, SWEEP_H } from './engine.js?v=bc36';
+import { Game, clamp, smoothstep, HQ_RING_KM, HQ_RING_AIR_MULT } from './engine.js?v=bc36';
 
 // Bundled local module first (works offline, no network fetch), CDN as a last-resort fallback.
 const GEO_URLS = [
@@ -1053,7 +1053,7 @@ export const MapView = {
     }
   },
 
-  _drawWhoFlights(ctx, S, now, px, py, zoom) {
+  _drawWhoFlights(ctx, S, now, px, py) {
     const positions = [];
     ctx.lineCap = 'round';
     S.who.forEach((u, i) => {
@@ -1159,7 +1159,7 @@ export const MapView = {
     }
   },
 
-  _drawFloats(ctx, S, now, px, py, zoom) {
+  _drawFloats(ctx, S, now, px, py) {
     const list = S.floats;
     if (!Array.isArray(list) || !list.length) return;
     const W = this.W, H = this.H;
@@ -1684,7 +1684,7 @@ export const MapView = {
     }
   },
 
-  _drawCommsStamps(ctx, S, now, px, py, zoom) {
+  _drawCommsStamps(ctx, S, now, px, py) {
     const W = this.W, H = this.H, h = S.simHours;
     const comms = S.comms || {};
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
@@ -1765,7 +1765,6 @@ export const MapView = {
     const a = smoothstep(4.4, 7.8, zoom);
     if (a < 0.02) return;
     const W = this.W, H = this.H;
-    const t = now * 0.001;
     const pad = 86;
     const FONT_D = `600 6.4px ${FONT}`;
     const hash = (s, span) => {
@@ -1972,7 +1971,7 @@ export const MapView = {
     ctx.restore();
   },
 
-  _drawCities(ctx, S, px, py, zoom) {
+  _drawCities(ctx, S, px, py) {
     const W = this.W, H = this.H;
     const list = [];
     for (const c of S.cities) {
@@ -2147,7 +2146,7 @@ export const MapView = {
     ctx.restore();
   },
 
-  _drawSpecialMarkers(ctx, S, now, px, py, zoom) {
+  _drawSpecialMarkers(ctx, S, now, px, py) {
     const W = this.W, H = this.H;
     const hq = S.hqCityId ? S.byId.get(S.hqCityId) : null;
     for (const c of S.cities) {

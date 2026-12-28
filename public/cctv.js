@@ -84,7 +84,6 @@ export const FEED_STAGES = [
 const STAGE_DEF = { 1: FEED_STAGES[0], 2: FEED_STAGES[1], 3: FEED_STAGES[2], 4: FEED_STAGES[3], 5: FEED_STAGES[4] };
 // Stage 3 second variant — armed response: troops, tanks, jets and bombers fight the infected.
 const BATTLE_DEF = { stage: 3, key: 'BATTLE', label: 'STAGE 3 // ENGAGEMENT', stamp: 'ARMED RESPONSE // CONTACT', tag: 'ARMED RESPONSE // CONTACT', state: 'BATTLE', tone: 'alert', banner: 'ENGAGEMENT' };
-export const FEED_STAGE_DEFS = STAGE_DEF;
 
 export function classifyFeedStage(S, c) {
   if (!S || !c) return Object.assign({ sub: 'NORMAL', why: 'NO DATA' }, STAGE_DEF[1]);
@@ -464,7 +463,7 @@ function drawJet(ctx, x, y, dir, s, t, idx) {
 }
 
 // Four-engine heavy bomber silhouette, nose toward +x, scaled around (x, y).
-function drawBomber(ctx, x, y, dir, s, t, idx) {
+function drawBomber(ctx, x, y, dir, s) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(dir * s, s);
@@ -842,7 +841,7 @@ function buildCanyon(g, r, W, H) {
 
 function buildPlaza(g, r, W, H) {
   const P = makeProj(W, H, 0.82, 0.15, 6.8);
-  const { pt, vpx, vpy } = P;
+  const { pt, vpy } = P;
   // sky strip + distant buildings above the horizon
   const sky = g.createLinearGradient(0, 0, 0, H * 0.16 + 10);
   sky.addColorStop(0, '#05090d'); sky.addColorStop(1, '#2b373d');

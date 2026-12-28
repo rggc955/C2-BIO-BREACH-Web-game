@@ -420,7 +420,7 @@ export const MenuStage = {
 
   /* ── threat board ──────────────────────────────────────────────── */
 
-  _sizeBoard(force) {
+  _sizeBoard() {
     const cv = this.board;
     if (!cv) return false;
     const r = cv.getBoundingClientRect();

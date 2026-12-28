@@ -22,7 +22,7 @@ const FONT = '"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, 
 const pad2 = n => String(n).padStart(2, '0');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export function hexRGBA(hex, a) {
+function hexRGBA(hex, a) {
   const h = hex.replace('#', '');
   const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
@@ -538,7 +538,6 @@ export class TelemetryChart {
     const rowH = (y1 - y0) / n;
     this.geom = { x0, x1, y0, y1, rowH, n };
     const metrics = cfg.metrics;
-    const vis = metrics.filter(m => !this.hidden.has(m.key));
     // auto denominator for infection bars so small regional shares stay readable
     let infMax = 0;
     for (const r of cfg.rows) infMax = Math.max(infMax, r.inf || 0);

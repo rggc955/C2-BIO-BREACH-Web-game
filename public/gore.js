@@ -447,7 +447,7 @@ export function togglePreview() {
 }
 
 // Auto rule: pathogen faction (ZOMBIE) -> gore; coalition (c2) -> steel. Admin preview forces gore.
-export function resolveSkin(role) {
+function resolveSkin(role) {
   return preview || role === 'pathogen' ? 'gore' : 'steel';
 }
 
@@ -473,6 +473,3 @@ export function applyForRole(role) {
   return skin;
 }
 
-export function skinNow() {
-  return (typeof document !== 'undefined' && document.body && document.body.dataset.skin) || 'steel';
-}

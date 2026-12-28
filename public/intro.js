@@ -14,11 +14,10 @@ import { CITY_DEFS } from './data.js?v=bc36';
 import { drawFilmShot, drawTitleBackdrop } from './introfilm.js?v=bc36';
 import { KILL2, drawKill2 } from './introkill2.js?v=bc36';
 
-export const INTRO_TIMING = Object.freeze({
+const INTRO_TIMING = Object.freeze({
   DAWN: 0, PLATFORM: 3.8, HOSPITAL: 7.0, NEWSDESK: 10.2, MAP: 13.4, CONVOY: 17.2, BARRICADE: 19.6, CHECKPOINT: 22.0, LONE: 23.2,
   KILL: 24.4, IMPACT: 26.1, BLACK: 30.4, TITLE: 30.7, TITLE_FULL: 31.5, FADE: 36.3, END: 37.4
 });
-export const INTRO_MAX_DURATION = INTRO_TIMING.END;
 
 const PREF_KEY = 'gc2.intro.pref';
 const SEEN_KEY = 'gc2.intro.seen';
@@ -107,7 +106,7 @@ function pickContext(context, seed) {
   return { region: String(region).toUpperCase(), hub: String(hub).toUpperCase(), country: String(country).toUpperCase(), regionB: String(rb).toUpperCase(), hubB: String(pickB[0]).toUpperCase() };
 }
 
-export function buildTimeline(context = null, seed = 1) {
+function buildTimeline(context = null, seed = 1) {
   const C = pickContext(context, seed);
   const shots = FILM.map((s, i) => ({ t0: s.t0, t1: s.t1, dur: Math.round((s.t1 - s.t0) * 1000) / 1000, key: s.key, beat: s.beat, seed: (seed + i * 131) >>> 0 }));
   return { shots, context: C, total: INTRO_TIMING.END };

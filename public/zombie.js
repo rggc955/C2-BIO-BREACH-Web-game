@@ -1355,18 +1355,3 @@ export function mountZombie(...targets) {
   } catch (err) { /* image/canvas unsupported: overlay stays pure black */ }
 }
 
-// Blit the cached practical-FX zombie head into a screen canvas. Safe to call repeatedly.
-export function paintZombie(canvas) {
-  if (!canvas) return;
-  try {
-    const src = getCache();
-    if (canvas.width !== src.width) canvas.width = src.width;
-    if (canvas.height !== src.height) canvas.height = src.height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = 1;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(src, 0, 0);
-  } catch (err) { /* canvas unsupported: overlay stays pure black */ }
-}
