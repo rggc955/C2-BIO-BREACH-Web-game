@@ -1,0 +1,41 @@
+name: sync-old-intro
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch, verify and commit
+        run: |
+          set -euo pipefail
+          BASE="https://global-c2-1hocqo.freebuff.site"
+          cat > /tmp/sync.manifest <<'EOF'
+          4ca76dfadcbdf6bd143bcd7a5457cd8b0c611c2c7af88b4aa67d305f6ec25cdb  public/app.js
+          29fbea295c526245a69f270389dfd3c4efe5776e37e44ba1b3c704ca385f5342  public/index.html
+          05db559b9ebc55ae47f419948d27d5a793a929ec35c84eb1700371bb2fc00e58  public/intro.js
+          24fd4307a2bb6b8f5d30969e98c146788dc56456241e0c2087436ccc0f375740  public/introfilm.js
+          74adb751f86111c3a582b5e9a538b9a03b76cc37b40d5df3681363fb8b931ccd  public/introkill2.js
+          EOF
+          git config user.name "rggc955"
+          git config user.email "joebani030@gmail.com"
+          while read -r sum path; do
+            [ -z "$sum" ] && continue
+            url_path="${path#public/}"
+            mkdir -p "$(dirname "$path")"
+            curl -fsSL --retry 4 --retry-delay 3 "$BASE/$url_path?sync=v308-oldintro" -o "$path"
+            got=$(sha256sum "$path" | cut -d" " -f1)
+            if [ "$got" != "$sum" ]; then echo "HASH MISMATCH $path: $got != $sum"; exit 1; fi
+            echo "OK $path"
+          done < /tmp/sync.manifest
+          git rm -q public/ai/intro_barricade.webp public/ai/intro_checkpoint.webp public/ai/intro_convoy.webp public/ai/intro_dawn_city.webp public/ai/intro_hospital.webp public/ai/intro_kill.webp public/ai/intro_lone_street.webp public/ai/intro_map_table.webp public/ai/intro_newsdesk.webp public/ai/intro_platform.webp public/ai/intro_title.webp || true
+          git add -A public
+          if git diff --cached --quiet; then echo "No changes to commit"; exit 0; fi
+          git commit -m $'Put old intro back, keep AI menu\n\n🤖 Generated with Freebuff\nCo-Authored-By: Freebuff <noreply@freebuff.com>'
+          git push origin HEAD:main
