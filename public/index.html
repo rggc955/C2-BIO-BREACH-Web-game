@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#05090c">
+  <meta name="description" content="WORLD PLAGUE CONTAMINATION // GLOBAL C2 BIO-THREAT SIMULATOR. Dual-role pandemic command strategy on a live tactical map.">
+  <title>GLOBAL C2 // BIO-THREAT SIMULATOR</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/saira-stencil-one@5/400.css">
+  <link rel="stylesheet" href="./styles.css?v=tv9">
+  <link rel="stylesheet" href="./menu2.css?v=bc36">
+  <link rel="stylesheet" href="./intro2.css?v=bc36">
+  <script type="module" src="./app.js?v=bc36"></script>
+</head>
+<body data-role="standby">
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="tipDistress" x="-4%" y="-18%" width="108%" height="136%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.032 0.085" numOctaves="2" seed="4" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="logoGrit" x="-5%" y="-15%" width="110%" height="130%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03 0.065" numOctaves="2" seed="11" result="ln"/>
+        <feDisplacementMap in="SourceGraphic" in2="ln" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="ld"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="1" seed="5" result="sp"/>
+        <feColorMatrix in="sp" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 7 -2.05" result="lm"/>
+        <feComposite in="ld" in2="lm" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="app" class="app">
+    <header class="topbar" aria-label="Global telemetry">
+      <div class="cmd-main">
+        <div class="tb-left" aria-label="Funding and global population">
+          <div class="hud-line funds" title="Funding">
+            <span class="hud-glyph" aria-hidden="true">$</span>
+            <span id="teleFunds" class="hud-value num">260M</span>
+          </div>
+          <div class="hud-line pop" title="Live global population">
+            <span class="hud-glyph" aria-hidden="true">
+              <svg viewBox="0 0 18 20" aria-hidden="true"><circle cx="9" cy="5" r="3.7" fill="currentColor"/><path d="M1.8 19c0-4.1 3.1-6.6 7.2-6.6s7.2 2.5 7.2 6.6Z" fill="currentColor"/></svg>
+            </span>
+            <span id="telePop" class="hud-value num">805,800,000</span>
+          </div>
+        </div>
+
+      <div class="compass" title="Compass // heading north">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="28.5" fill="rgba(5,12,17,0.62)" stroke="#3e6377" stroke-width="1.6"/>
+          <circle cx="32" cy="32" r="22.5" fill="none" stroke="#284553" stroke-width="1"/>
+          <path d="M32 5.5v5M32 53.5v5M5.5 32h5M53.5 32h5M13.2 13.2l3.5 3.5M47.3 47.3l3.5 3.5M50.8 13.2l-3.5 3.5M16.7 47.3l-3.5 3.5" fill="none" stroke="#62889d" stroke-width="1.4"/>
+          <text x="32" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" font-weight="700" fill="#d7e7f0">N</text>
+          <text x="56" y="34.6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.4" font-weight="600" fill="#8eabba">E</text>
+          <text x="32" y="56.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.4" font-weight="600" fill="#8eabba">S</text>
+          <text x="8.4" y="34.6" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="6.4" font-weight="600" fill="#8eabba">W</text>
+          <path d="M32 16.5 37.2 32 32 47.5 26.8 32Z" fill="#3e5b6e"/>
+          <path d="M32 16.5 37.2 32H26.8Z" fill="#e9f2f6"/>
+          <circle cx="32" cy="32" r="2.7" fill="#f2b62e" stroke="#0c1318" stroke-width="1"/>
+        </svg>
+      </div>
+
+        <div id="airPanel" class="air-panel" role="group" aria-label="Air force squadrons">
+          <div class="air-head">
+            <span class="air-title">AIR WING</span>
+            <span id="airCmd" class="air-cmd num" title="Command points from Main HQ">CP 000</span>
+          </div>
+          <div class="air-btns">
+            <button id="airHelicopter" class="air-btn air-heli" type="button" data-air="helicopter" aria-pressed="false" title="Helicopters: airlift, medics, morale +15">
+              <span class="air-led" aria-hidden="true"></span>
+
+              <span class="air-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <g fill="currentColor">
+                    <rect x="2" y="6.2" width="28" height="2" rx="1"/>
+                    <rect x="15" y="8" width="2" height="4.4"/>
+                    <path d="M9.8 12.6h9.9c3.3 0 5.6 2.1 5.6 5.1s-2.3 5.1-5.6 5.1h-5.8l-3.2 2.1H7.4l1.5-2.8c-1-.9-1.6-2.2-1.6-3.9 0-3 1.3-5.6 2.5-5.6z"/>
+                    <path d="M25.2 16.2l5.6-1.3.5 1.7-5.7 1.9z"/>
+                    <path d="M28.8 11.6l1.9-4.3 1.5.6-1.6 4.4z"/>
+                    <rect x="10.6" y="24.1" width="10.6" height="1.6" rx="0.6"/>
+                    <rect x="12" y="22.5" width="1.5" height="3.2" rx="0.5"/>
+                    <rect x="18.3" y="22.5" width="1.5" height="3.2" rx="0.5"/>
+                  </g>
+                </svg>
+              </span>
+              <span class="air-meta">
+                <span id="airHelicopterCount" class="air-count num">0/0</span>
+                <span class="air-label">HELI</span>
+                <span id="airHelicopterCd" class="air-cd num"></span>
+              </span>
+            </button>
+            <button id="airJet" class="air-btn air-jet" type="button" data-air="jet" aria-pressed="false" title="Strike jets: precision strike, -45% infected">
+              <span class="air-led" aria-hidden="true"></span>
+
+              <span class="air-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <g fill="currentColor">
+                    <path d="M16 1.4 18.2 11 29.6 22.6 28.2 24.8 17.8 20 17.2 27.4 20.2 29.9 20.2 31.2 16 29.9 11.8 31.2 11.8 29.9 14.8 27.4 14.2 20 3.8 24.8 2.4 22.6 13.8 11z"/>
+                    <path d="M16 6.4 17.1 11h-2.2z" fill="rgba(0,0,0,0.42)"/>
+                  </g>
+                </svg>
+              </span>
+              <span class="air-meta">
+                <span id="airJetCount" class="air-count num">0/0</span>
+                <span class="air-label">JET</span>
+                <span id="airJetCd" class="air-cd num"></span>
+              </span>
+            </button>
+            <button id="airBomber" class="air-btn air-bomber" type="button" data-air="bomber" aria-pressed="false" title="Heavy bomber: thermobaric strike, -85% infected, sterilizes the zone, heavy collateral">
+              <span class="air-led" aria-hidden="true"></span>
+
+              <span class="air-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  <g fill="currentColor">
+                    <path d="M16 2.2 20.2 11.6 31.4 14.2 31.4 18.6 19.8 17.3 18.8 27.8 22.9 30.6 22.9 32 16 30.4 9.1 32 9.1 30.6 13.2 27.8 12.2 17.3 0.6 18.6 0.6 14.2 11.8 11.6z"/>
+                    <rect x="6.4" y="16.4" width="2.4" height="4.6" rx="0.8" fill="rgba(0,0,0,0.4)"/>
+                    <rect x="23.2" y="16.4" width="2.4" height="4.6" rx="0.8" fill="rgba(0,0,0,0.4)"/>
+                    <path d="M16 7.2 17.1 12h-2.2z" fill="rgba(0,0,0,0.42)"/>
+                  </g>
+                </svg>
+              </span>
+              <span class="air-meta">
+                <span id="airBomberCount" class="air-count num">0/0</span>
+                <span class="air-label">BOMBER</span>
+                <span id="airBomberCd" class="air-cd num"></span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bio-cluster">
+          <button id="btnBioAlert" class="air-bio" type="button" aria-label="Biohazard alerts // open comms center" title="Biohazard alert feed // open comms center">
+            <span class="bio-led" aria-hidden="true"></span>
+            <span class="air-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32">
+                  <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                    <path d="M11.4 14.5a5.6 5.6 0 1 1 9.2 0"/>
+                    <path d="M11.4 14.5a5.6 5.6 0 1 1 9.2 0" transform="rotate(120 16 16)"/>
+                    <path d="M11.4 14.5a5.6 5.6 0 1 1 9.2 0" transform="rotate(240 16 16)"/>
+                  </g>
+                  <circle cx="16" cy="16" r="2.6" fill="currentColor"/>
+                </svg>
+            </span>
+            <span class="bio-label">BIOHAZARD</span>
+          </button>
+          <div class="loyalty-row jca-row" id="jcaRow" data-standing="NEUTRAL" data-jca="AUTONOMOUS" aria-label="Joint Command Alignment: isolated, autonomous, integrated" title="GLOBAL JCA // CLICK A CITY TO SEE ITS NATION'S STANCE">
+            <span class="loy-word loy-hostile">ISOLATED</span>
+            <span class="loy-scale" aria-hidden="true">
+              <i class="loy-seg seg-hostile"></i><i class="loy-seg seg-alert"></i><i class="loy-seg seg-loyal"></i>
+            </span>
+            <span class="loy-word loy-loyal">INTEGRATED</span>
+            <span id="jcaVal" class="loy-val num" aria-hidden="true">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cmd-tele">
+        <div class="telemetry" role="group" aria-label="Global telemetry counters">
+          <div class="tele-cell tele-dna">
+            <span class="tele-label">DNA POINTS</span>
+            <span id="teleDna" class="tele-value num">016</span>
+          </div>
+          <div class="tele-cell tele-infected">
+            <span id="teleInfectedLabel" class="tele-label">CONFIRMED</span>
+            <span id="teleInfected" class="tele-value num">0</span>
+          </div>
+          <div class="tele-cell tele-cure">
+            <span class="tele-label">CURE %</span>
+            <span id="teleCure" class="tele-value num">0.0%</span>
+          </div>
+          <div class="tele-cell tele-clock">
+            <span class="tele-label">UTC</span>
+            <span class="tele-clock-row"><span id="teleClock" class="tele-value num">D01 06:00</span><span id="teleDiff" class="diff-tag num" data-tone="standard" title="Difficulty tier" hidden>[STD]</span></span>
+          </div>
+        </div>
+        <div class="tele-right">
+          <div id="roleBadge" class="role-badge" title="Choose a side to start">
+            <span class="role-prefix">ROLE</span>
+            <span id="roleCurrent" class="role-current">STANDBY</span>
+          </div>
+          <button id="btnNewMatch" class="new-match-btn" type="button" aria-label="End this match and choose a side" title="End match and choose a side">NEW MATCH</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="mapShell" class="map-shell">
+      <canvas id="map" aria-label="Tactical world map with 83 cities"></canvas>
+      <div class="atmo atmo-vignette" aria-hidden="true"></div>
+      <div class="atmo atmo-scan" aria-hidden="true"></div>
+
+      <div class="map-hud">
+        <div class="map-controls hud-panel" role="toolbar" aria-label="Map controls">
+          <div class="ctl-group" role="group" aria-label="Simulation speed">
+            <button id="btnPause" class="ctl-btn ctl-text" type="button" data-speed="0" aria-label="Pause simulation" aria-pressed="false" title="Pause (Space)">||</button>
+            <button class="ctl-btn ctl-text is-active" type="button" data-speed="1" aria-label="Run at slow-burn normal speed" aria-pressed="true" title="Slow-burn normal speed // 60s per day (1)">1X</button>
+            <button class="ctl-btn ctl-text" type="button" data-speed="2" aria-label="Run at brisk double speed" aria-pressed="false" title="Brisk double speed // 30s per day (2)">2X</button>
+            <button class="ctl-btn ctl-text" type="button" data-speed="3" aria-label="Run at fast-forward triple speed" aria-pressed="false" title="Fast-forward triple speed // 20s per day // drops to 1X on emergency alerts (3)">3X</button>
+          </div>
+          <div class="ctl-group" role="group" aria-label="Map zoom">
+            <button id="btnZoomOut" class="ctl-btn ctl-text" type="button" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
+            <button id="btnZoomIn" class="ctl-btn ctl-text" type="button" aria-label="Zoom in" title="Zoom in (+)">+</button>
+          </div>
+          <div class="ctl-group" role="group" aria-label="Map utilities">
+            <button id="btnRecenter" class="ctl-btn" type="button" aria-label="Recenter map" title="Recenter map (R)">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5.2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="10" cy="10" r="1.4" fill="currentColor"/><path d="M10 1.5v4M10 14.5v4M1.5 10h4M14.5 10h4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+            </button>
+            <button id="btnVol" class="ctl-btn ctl-text ctl-vol" type="button" aria-label="Master volume 70 percent" title="Master volume // click to cycle">VOL 70</button>
+            <button id="btnSound" class="ctl-btn" type="button" aria-label="Toggle synthesized audio" aria-pressed="true" title="Toggle audio (M)">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M2.5 7.5h3l4-3v11l-4-3h-3z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+                <path class="sound-waves" d="M12 7.2c1.6 1.5 1.6 4.1 0 5.6M14.4 5.2c3 2.6 3 7 0 9.6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="square"/>
+                <path class="sound-slash" d="M12.2 6.2l5.6 7.6" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="square"/>
+              </svg>
+            </button>
+            <button id="btnAdmin" class="ctl-btn ctl-text ctl-admin" type="button" aria-label="Open admin override menu" aria-pressed="false" title="Admin override // enter access PIN">ADMIN</button>
+          </div>
+        </div>
+
+        <button id="devTag" class="dev-tag" type="button" hidden aria-label="Reopen admin override drawer" title="DEV OVERRIDE ACTIVE // OPEN ADMIN DRAWER">[DEV / OVERRIDE]</button>
+
+        <div class="map-status hud-panel" aria-live="off">
+          <span class="status-square" aria-hidden="true"></span>
+          <span id="simStateText">STANDBY</span>
+          <span class="status-sep" aria-hidden="true">//</span>
+          <span id="simSpeedText" class="num">1X</span>
+        </div>
+
+        <div id="alertStack" class="alert-stack" aria-live="polite"></div>
+
+        <div id="collapseStamp" class="collapse-stamp" role="status" aria-live="polite" hidden>
+          <span class="collapse-stamp-led" aria-hidden="true"></span>
+          <span class="collapse-stamp-text">AUDIO // COLLAPSE-SCORE</span>
+        </div>
+
+        <div id="mapLegend" class="map-legend" aria-label="Map symbology">
+          <button id="btnLegendToggle" class="legend-toggle" type="button" aria-expanded="false" aria-controls="legendPanel" aria-label="Show map symbology" title="Map symbology">?</button>
+          <div id="legendPanel" class="legend-panel hud-panel" hidden>
+            <div class="legend-title">SYMBOLOGY // MAP KEY</div>
+            <div class="legend-grid">
+              <span class="legend-item"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.3 10.7 6 6 10.7 1.3 6Z" fill="#b63f42" stroke="#e7a09b" stroke-width="0.9"/></svg>PATHOGEN</span>
+              <span class="legend-item"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="2.2" width="9" height="7.6" fill="#3f9be6" stroke="#bfe4ff" stroke-width="0.9"/><path d="M1.5 4.8h9" stroke="#0c2233" stroke-width="0.8"/></svg>MIL FOB</span>
+              <span class="legend-item"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="#4fae6e" stroke="#b9f0c8" stroke-width="0.9"/><path d="M6 3.7v4.6M3.7 6h4.6" stroke="#e8f5ee" stroke-width="1.1"/></svg>WHO / CDC</span>
+              <span class="legend-item"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 11 10H1Z" fill="#cda63b" stroke="#efd98f" stroke-width="0.9"/></svg>BIOCORP</span>
+              <span class="legend-item"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 10.6 2.8v3.1c0 2.3-1.8 4-4.6 5.1-2.8-1.1-4.6-2.8-4.6-5.1V2.8Z" fill="#4d3b14" stroke="#e8c468" stroke-width="0.9"/><path d="M6 3.1 6.6 4.7 8.3 5.2 6.6 5.8 6 7.5 5.4 5.8 3.7 5.2 5.4 4.7Z" fill="#fff4cf"/></svg>MAIN HQ</span>
+              <span class="legend-item"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.2" fill="none" stroke="#8fd2e8" stroke-width="1"/><path d="M6 2.2 9.4 3.5v2.4c0 1.8-1.4 3.1-3.4 3.9-2-0.8-3.4-2.1-3.4-3.9V3.5Z" fill="#2b6f83" stroke="#a9e4f1" stroke-width="0.8"/><path d="M4.7 6h2.6M6 4.7v2.6" stroke="#e8fbff" stroke-width="0.9"/></svg>BASTION</span>
+            </div>
+            <div class="legend-status" aria-label="City status colors">
+              <span class="ls-item"><i class="ls-dot ls-hostile"></i>ISOLATED</span>
+              <span class="ls-item"><i class="ls-dot ls-alert"></i>AUTONOMOUS</span>
+              <span class="ls-item"><i class="ls-dot ls-loyal"></i>INTEGRATED</span>
+              <span class="ls-item"><i class="ls-dot ls-neutral"></i>NO SIGNAL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-readout hud-panel num" aria-label="Map coordinates">
+          <span id="coordReadout">LAT 16.4N LON 8.2E // Z 1.55</span>
+        </div>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <section id="inspector" class="sheet inspector" aria-hidden="true" aria-label="City inspector"></section>
+      <section id="tabSheet" class="sheet tab-sheet" aria-hidden="true" aria-label="Command console"></section>
+    </main>
+
+    <button id="milPullTab" class="mil-pull" type="button" hidden aria-controls="milDrawer" aria-expanded="false" title="Open Military Command // C2 Forces">
+      <span class="mil-pull-lamp" aria-hidden="true"></span>
+      <span class="mil-pull-text">MILITARY // C2 FORCES</span>
+    </button>
+    <div id="milBackdrop" class="mil-backdrop" hidden></div>
+    <aside id="milDrawer" class="mil-drawer" aria-hidden="true" aria-label="Military command drawer"></aside>
+
+    <div id="newsTicker" class="news-ticker" hidden aria-label="GNN-7 news ticker">
+      <button id="tickerLabel" class="ticker-label" type="button" title="Open comms center"><span class="ticker-led" aria-hidden="true"></span>GNN-7 NEWS</button>
+      <div id="fieldPrompt" class="ticker-prompt" aria-live="polite">
+        <span class="prompt-mark" aria-hidden="true"></span>
+        <span id="fieldPromptText">SELECT A SIDE TO BEGIN EXERCISE AEGIS</span>
+      </div>
+      <div class="ticker-viewport" id="tickerViewport">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+    </div>
+
+    <nav class="dock" aria-label="Command console tabs">
+      <div class="dock-tabs">
+        <button class="dock-tab is-active" type="button" data-tab="map" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12 1.8v4.4M12 17.8v4.4M1.8 12h4.4M17.8 12h4.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span>MAP</span>
+        </button>
+        <button class="dock-tab" type="button" data-tab="economy" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6v18.8M16.6 7c-.9-1.6-2.6-2.5-4.6-2.5-2.6 0-4.6 1.4-4.6 3.6 0 4.6 9.4 2.4 9.4 7 0 2.3-2.1 3.8-4.8 3.8-2.3 0-4.2-1-5-2.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg>
+          <span>ECONOMY</span>
+        </button>
+        <button class="dock-tab" type="button" data-tab="grids" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2.4 5.6 13.6h5.1l-1 8 8.7-11.6h-5.2z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>
+          <span>GRIDS</span>
+        </button>
+        <button class="dock-tab" type="button" data-tab="coalition" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.3"/><ellipse cx="12" cy="12" rx="3.7" ry="8.4" fill="none" stroke="currentColor" stroke-width="1.15"/><path d="M3.6 12h16.8M5.4 7.4h13.2M5.4 16.6h13.2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+          <span>COALITION</span>
+          <span id="commsBadge" class="dock-badge" hidden>0</span>
+        </button>
+        <button class="dock-tab" type="button" data-tab="forces" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 19.2 5.2v5.6c0 4.7-2.9 8.1-7.2 10.3-4.3-2.2-7.2-5.6-7.2-10.3V5.2Z" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M12 7v8M8 10.4h8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span>FORCES</span>
+        </button>
+        <button class="dock-tab" type="button" data-tab="stats" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M9.3 20V4.5M14.7 20v-6.5M20 20V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/><path d="M2.5 20h19" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span>STATS</span>
+        </button>
+      </div>
+      <button id="btnDaySpeed" class="day-btn is-1x" type="button" aria-label="Day counter and simulation speed" title="Cycle simulation speed">
+        <svg class="day-cal" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="4" y="6.5" width="24" height="22.5" rx="3" fill="#2bd46b"/>
+          <path d="M4 9.5a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3V12H4Z" fill="#17984a"/>
+          <rect x="9" y="3.6" width="2.6" height="6" rx="1.2" fill="#a8f7c4"/>
+          <rect x="20.4" y="3.6" width="2.6" height="6" rx="1.2" fill="#a8f7c4"/>
+          <text x="16" y="25.4" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="8.4" font-weight="700" fill="#05260f">DAY</text>
+        </svg>
+        <span class="day-info">
+          <span class="day-kicker">DAY</span>
+          <b id="dockDay" class="day-num num">01</b>
+          <span id="dockDiff" class="dock-diff num" data-tone="standard" hidden>[STD]</span>
+        </span>
+        <span class="day-speed" aria-hidden="true">
+          <svg class="ds-pause" viewBox="0 0 14 16"><path d="M3 2.5h3v11H3zM8 2.5h3v11H8z" fill="currentColor"/></svg>
+          <svg class="ds-chev ds-1" viewBox="0 0 9 16"><path d="M1.6 2.6 6.6 8l-5 5.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+          <svg class="ds-chev ds-2" viewBox="0 0 9 16"><path d="M1.6 2.6 6.6 8l-5 5.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+          <svg class="ds-chev ds-3" viewBox="0 0 9 16"><path d="M1.6 2.6 6.6 8l-5 5.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+        </span>
+      </button>
+    </nav>
+
+    <div id="briefingOverlay" class="overlay menu-overlay" hidden>
+      <header class="mn-top">
+        <div class="mn-sys">
+          <i class="mn-lamp" aria-hidden="true"></i>
+          <span class="mn-sys-name">SIM-AEGIS</span><span class="mn-sys-tail"> // COMMAND LOBBY</span>
+        </div>
+        <nav class="mn-topnav" aria-label="Menu utilities">
+          <button id="btnTitleIntel" class="mn-util" type="button" title="Intel brief">INTEL</button>
+          <button id="btnTitleManual" class="mn-util" type="button" title="Field manual">MANUAL</button>
+          <button id="btnTitleScenarios" class="mn-util" type="button" title="Scenarios">SCENARIOS</button>
+          <button id="btnTitleAudio" class="mn-util mn-util-audio" type="button" aria-pressed="true" title="Toggle audio">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.4l4.6-3.4v11.8l-4.6-3.4H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path class="badge-waves" d="M14.8 8.6c1.9 1.8 1.9 4.9 0 6.7M17.4 6.2c3.4 3 3.4 8.6 0 11.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+              <path class="badge-slash" d="M4.4 4.6l15.2 14.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+            </svg>
+            <span id="titleAudioLabel">AUDIO</span>
+          </button>
+          <button id="btnTitleSettings" class="mn-util mn-gear" type="button" aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.8" fill="none" stroke="currentColor" stroke-width="4.6" stroke-dasharray="4.6 3.88"/><circle cx="16" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="3.4"/><circle cx="16" cy="16" r="2.4" fill="currentColor"/></svg>
+          </button>
+          <button id="btnTitleSec" class="mn-build" type="button" aria-label="Build version">
+            <span class="mn-build-long">V3.0.0 // BUILD 27.12.26</span><span class="mn-build-short">V3.0.0</span>
+          </button>
+        </nav>
+      </header>
+
+      <main class="mn-main">
+        <section class="mn-feedwrap" aria-label="Live feed">
+          <div class="mn-feed">
+            <canvas id="mnFeed" class="mn-feed-canvas" aria-hidden="true"></canvas>
+            <div class="mn-feed-shade" aria-hidden="true"></div>
+            <div class="mn-feed-top">
+              <span class="mn-bug"><i class="mn-bug-led" aria-hidden="true"></i>GNN-7<span class="mn-bug-sep" aria-hidden="true">//</span><span id="titleFeedTag">LIVE FEED 01</span></span>
+              <button id="btnViewScene" class="mn-expand" type="button" aria-label="View feed full screen" aria-pressed="false" title="View feed full screen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
+                <span>[VIEW FEED]</span>
+              </button>
+            </div>
+            <div class="mn-lockup" aria-label="GLOBAL C2 // BIO-THREAT SIMULATOR">
+              <span class="mn-tapl" aria-hidden="true"><span>QUARANTINE<span class="mn-tapl-x"> // NO ENTRY</span></span></span>
+              <h1 id="briefTitle" class="mn-lock">
+                <span class="mn-lock-k">GLOBAL</span>
+                <span class="mn-lock-c2">C2</span>
+                <span class="mn-lock-sub">BIO-THREAT SIMULATOR</span>
+              </h1>
+            </div>
+            <div class="mn-feed-foot" aria-hidden="true">
+              <span id="titleClock" class="mn-feed-clock num">D+00 // 05:40Z</span>
+            </div>
+          </div>
+          <div class="mn-signal">
+            <div class="mn-signal-main">
+              <i class="mn-signal-lamp" aria-hidden="true"></i>
+              <span class="mn-signal-name">GNN-7 WIRE</span>
+              <span id="mnWireText" class="mn-signal-txt">MERIDIAN WIRE // COPY REPRINTED WITH PERMISSION</span>
+            </div>
+            <span class="mn-signal-meta num">83 CITIES <b>//</b> 29 GOVERNMENTS <b>//</b> ONE NIGHT</span>
+          </div>
+        </section>
+
+        <aside class="mn-ops" aria-label="Operations">
+          <section class="mn-ident" aria-label="Situation board">
+            <div class="mn-ident-head"><span>SITUATION BOARD</span><span class="num">SB-01 // LIVE</span></div>
+            <div class="mn-ident-row">
+              <div class="mn-boardwrap">
+                <canvas id="mnBoard" class="mn-board" aria-hidden="true"></canvas>
+              </div>
+              <p class="mn-ident-copy"><span>A novel pathogen is loose.</span> <span><b>83 cities</b> are still quiet.</span> <span>You have one desk and one night.</span></p>
+            </div>
+          </section>
+
+          <section class="mn-orders" aria-label="Select faction">
+            <div class="mn-sec-head"><span>01 // SELECT YOUR SIDE</span><span class="mn-sec-meta">TWO SEATS</span></div>
+            <div class="mn-cards" role="group" aria-label="Select faction">
+              <button id="btnPlayPathogen" class="mn-card mn-card-p" type="button" aria-pressed="false">
+                <span class="mn-card-rail" aria-hidden="true"></span>
+                <span class="mn-card-head">
+                  <svg class="mn-card-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.6v3.4M12 18v3.4M2.6 12H6M18 12h3.4M5.4 5.4l2.4 2.4M16.2 16.2l2.4 2.4M18.6 5.4l-2.4 2.4M7.8 16.2l-2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square"/><circle cx="10.2" cy="10.6" r="1" fill="currentColor"/><circle cx="13.8" cy="12.6" r="0.9" fill="currentColor"/></svg>
+                  <span class="mn-card-name">PATHOGEN</span>
+                  <span class="mn-card-stamp" aria-hidden="true">SELECTED</span>
+                </span>
+                <span class="mn-card-line">Seed patient zero. Evolve. Collapse 60% of governments.</span>
+                <span class="mn-card-dir" aria-hidden="true">SEED <b>//</b> EVOLVE <b>//</b> COLLAPSE</span>
+              </button>
+              <button id="btnPlayC2" class="mn-card mn-card-c" type="button" aria-pressed="false">
+                <span class="mn-card-rail" aria-hidden="true"></span>
+                <span class="mn-card-head">
+                  <svg class="mn-card-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 20 5.5v6.1c0 4.9-3.2 8.3-8 9.8-4.8-1.5-8-4.9-8-9.8V5.5L12 2.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.4v9.2M7.6 12h8.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                  <span class="mn-card-name">C2 DIRECTOR</span>
+                  <span class="mn-card-stamp" aria-hidden="true">SELECTED</span>
+                </span>
+                <span class="mn-card-line">Recon. Fortify cities. Push the cure to 100%.</span>
+                <span class="mn-card-dir" aria-hidden="true">RECON <b>//</b> FORTIFY <b>//</b> CURE</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="mn-notes" aria-label="Field notes">
+            <div class="mn-sec-head"><span>02 // FIELD NOTES</span><span class="mn-sec-meta">READ ONCE</span></div>
+            <ul class="mn-notes-list">
+              <li><span>01</span><p>Tap any city on the map to inspect it and give orders.</p></li>
+              <li><span>02</span><p>1X runs one day in 60 seconds. Pause whenever you want.</p></li>
+              <li><span>03</span><p>New here? <b>INTEL</b> explains both seats. <b>MANUAL</b> lists every order.</p></li>
+              <li class="mn-note-tall"><span>04</span><p>Every government starts from different ground: treasury, grid, hospitals, industry and trust.</p></li>
+            </ul>
+          </section>
+
+          <section class="mn-launch" aria-label="Launch">
+            <button id="btnResumeOp" class="mn-resume" type="button" hidden>
+              <span class="mn-resume-k">SAVED TAPE</span>
+              <span class="mn-resume-main"><b>RESUME OP</b><span id="resumeMeta">DAY 01 // PATHOGEN // [STD]</span></span>
+            </button>
+            <button id="btnInitiate" class="mn-initiate" type="button" disabled>
+              <span class="mn-initiate-led" aria-hidden="true"></span>
+              <span class="mn-initiate-label">INITIATE SIMULATION</span>
+              <svg class="mn-initiate-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+            </button>
+            <p id="titleHint" class="mn-hint" aria-live="polite">SELECT A FACTION</p>
+          </section>
+        </aside>
+      </main>
+
+      <button id="btnShowHud" class="mn-showhud" type="button" hidden>[SHOW HUD]</button>
+
+      <div id="titleModal" class="title-modal" hidden>
+        <div class="modal-plate" role="dialog" aria-modal="true" aria-labelledby="titleModalHead">
+          <div class="modal-head">
+            <div class="modal-titles">
+              <span id="titleModalKicker" class="modal-kicker">SIM-AEGIS DOSSIER</span>
+              <h2 id="titleModalHead">INTEL BRIEF</h2>
+            </div>
+            <button id="btnTitleModalClose" class="modal-close" type="button" aria-label="Close dossier">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+            </button>
+          </div>
+          <div id="titleModalBody" class="modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="nationSelect" class="overlay nation-overlay" hidden>
+      <div class="nation-plate" role="dialog" aria-modal="true" aria-labelledby="nationHead">
+        <div class="nation-head">
+          <div>
+            <span id="nationKicker" class="nation-kicker">HOME SEAT // SELECT GOVERNMENT</span>
+            <h2 id="nationHead">CHOOSE YOUR NATION</h2>
+          </div>
+          <button id="btnNationClose" class="modal-close nation-close" type="button" aria-label="Back to title screen">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+          </button>
+        </div>
+        <p id="nationSub" class="nation-sub">Every government starts from different ground: treasury, grid reserve, industry, hospitals and diplomatic clout. Your seat is the home capital. If it falls to anarchy or full infection, you lose unless the government relocates to a fortified bunker or the ark.</p>
+        <div class="nation-tools">
+          <button id="btnNationRandom" class="nation-random" type="button">RANDOMIZE NATION</button>
+          <span id="nationCount" class="nation-count num">29 PLAYABLE GOVERNMENTS</span>
+        </div>
+        <div class="diff-bar" aria-label="Difficulty protocol">
+          <div class="diff-bar-head">
+            <span class="diff-bar-title">THREAT PROTOCOL // DIFFICULTY</span>
+            <span class="diff-bar-meta num">5 TIERS // TABULAR MULTIPLIERS</span>
+          </div>
+          <div id="diffStrip" class="diff-strip" role="radiogroup" aria-label="Difficulty tier"></div>
+          <p id="diffSummary" class="diff-summary" aria-live="polite"></p>
+        </div>
+        <div id="nationList" class="nation-list" role="list"></div>
+      </div>
+    </div>
+
+    <div id="broadcastBanner" class="bc-banner" hidden role="status">
+      <span class="bc-banner-led" aria-hidden="true"></span>
+      <span id="bcBannerThreat" class="bc-banner-threat num">ADVISORY</span>
+      <span id="bcBannerText" class="bc-banner-text"></span>
+      <button id="btnBannerOpen" class="bc-banner-btn" type="button">OPEN</button>
+      <button id="btnBannerAck" class="bc-banner-btn" type="button">ACK</button>
+    </div>
+
+    <div id="broadcastOverlay" class="tv-overlay" hidden>
+      <div class="tv-desk" role="dialog" aria-modal="true" aria-labelledby="bcHeadline">
+        <div class="tv-topbar">
+          <span class="tv-station"><i aria-hidden="true"></i><span id="bcStationText">GNN-7 // STUDIO FEED</span></span>
+          <span id="bcDay" class="tv-day num">DAY 02 // 06:00 UTC</span>
+        </div>
+        <div class="tv-stage" id="bcStage">
+          <canvas id="bcAnchor" class="tv-anchor" aria-hidden="true"></canvas>
+          <div class="tv-broll-frame" id="bcMonitor" data-phase="1">
+            <canvas id="bcBroll" class="tv-broll" aria-hidden="true"></canvas>
+            <div class="tv-glitch" aria-hidden="true"></div>
+            <div class="tv-broll-tc"><i class="tv-rec" aria-hidden="true"></i><span class="tv-tc-live">LIVE</span><span id="bcFeedTag" class="tv-feed-tag">FEED 01</span></div>
+            <div class="tv-broll-cap"><span id="bcFeedCode" class="tv-feed-code">B-ROLL // 01</span><span id="bcFeedLabel" class="tv-feed-label">MORNING COMMUTE</span></div>
+            <div id="bcCarrierLost" class="tv-carrier" hidden><b>CARRIER LOST</b><span id="bcCarrierSub">SECTOR DARK // SIGNAL INTERRUPTED</span></div>
+          </div>
+          <div class="tv-flash" aria-hidden="true"></div>
+          <div class="tv-anchorid" aria-hidden="true">
+            <b id="bcAnchorName">HALEY VOSS</b>
+            <span id="bcAnchorMeta">GNN-7 // ANCHOR // STAY AHEAD OF IT.</span>
+          </div>
+        </div>
+        <div class="tv-ctlbar">
+          <button id="btnBcSkip" class="tv-ctl" type="button">[SKIP]</button>
+          <button id="btnBcAck" class="tv-ctl tv-ctl-primary" type="button">[ACKNOWLEDGE]</button>
+          <button id="btnBcHotspot" class="tv-ctl tv-ctl-hot" type="button">[JUMP TO HOTSPOT]</button>
+        </div>
+        <div class="tv-lower">
+          <div class="tv-eyebrow">
+            <span id="bcEyebrow" class="tv-eyebrow-txt">STORY OF THE DAY</span>
+            <span id="bcLiveTag" class="tv-live-tag">LIVE</span>
+            <span class="tv-eyebrow-meta"><span id="bcTierChip" class="tv-tier-chip" data-tier="0">T0:CALM</span><span id="bcThreatTxt" class="tv-threat-txt">GLOBAL READINESS // ADVISORY</span></span>
+          </div>
+          <div class="tv-headline">
+            <span id="bcKicker" class="tv-kicker">NEWS</span>
+            <span id="bcHeadline" class="tv-headline-txt">STORY OF THE DAY</span>
+          </div>
+          <div class="tv-ticker">
+            <span id="bcTickerBadge" class="tv-ticker-badge">TODAY'S NEWS</span>
+            <div class="tv-ticker-wrap"><div id="bcTickerTrack" class="tv-ticker-track"><span class="tv-ticker-half" id="bcTickerA"></span><span class="tv-ticker-half" id="bcTickerB" aria-hidden="true"></span></div></div>
+          </div>
+          <div class="tv-wirebar" aria-hidden="true">
+            <span class="tv-wirebar-tag">NEXT</span>
+            <span id="bcNext" class="tv-wirebar-txt">NEXT ON GNN-7 // THE LEDGER</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="endOverlay" class="overlay end-overlay" hidden>
+      <div id="endPanel" class="end-panel" role="dialog" aria-modal="true" aria-labelledby="endTitle"></div>
+    </div>
+
+    <div id="transitionOverlay" class="transition-overlay" hidden aria-hidden="true">
+      <div class="transition-inner">
+        <p id="transitionTip" class="transition-tip">“GOOD RELATIONS WITH A COUNTRY ALLOWS YOU TO FORTIFY THEM WITH AN FOB.”</p>
+        <img id="transitionHorror" class="horror-canvas transition-horror" alt="" aria-hidden="true" decoding="async">
+        <p class="transition-brand" aria-hidden="true">GLOBAL C2 // BIO-THREAT SIMULATOR</p>
+      </div>
+      <div class="film-grain" aria-hidden="true"></div>
+    </div>
+
+    <div id="introOverlay" class="intro-overlay" hidden aria-hidden="true"></div>
+
+    <div id="loaderOverlay" class="overlay loader-overlay">
+      <div class="loader-box">
+        <p id="loaderText" class="transition-tip loader-tip">“GOOD RELATIONS WITH A COUNTRY ALLOWS YOU TO FORTIFY THEM WITH AN FOB.”</p>
+        <div class="loader-stage">
+          <img id="loaderHorror" class="horror-canvas loader-horror" alt="" aria-hidden="true" decoding="async">
+        </div>
+        <div class="loader-foot">
+          <p class="transition-brand loader-brand" aria-hidden="true">GLOBAL C2 // BIO-THREAT SIMULATOR</p>
+          <div class="loader-progress" role="progressbar" aria-label="Loading assets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="loaderProgressLabel" class="loader-progress-label">LOADING ASSETS...</span>
+            <span id="loaderProgressPct" class="loader-progress-pct num">00%</span>
+            <span class="loader-progress-track" aria-hidden="true"><i id="loaderProgressFill"></i></span>
+          </div>
+        </div>
+        <button id="btnRetry" class="btn" type="button" hidden>RETRY UPLINK</button>
+      </div>
+      <div class="film-grain" aria-hidden="true"></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,477 @@
+/* =====================================================================
+   GLOBAL C2 // V3.0.0 — COLD OPEN: "THE LAST NORMAL MORNING"
+   Scoped to the intro overlay built by intro.js. Canvas paints the
+   picture; every word here is DOM text on top of it.
+   ===================================================================== */
+
+.intro-overlay.i2-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  overflow: hidden;
+  background: #05080a;
+  color: #e3e6e0;
+  font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: auto;
+  cursor: default;
+}
+.intro-overlay.i2-overlay[hidden] { display: none !important; }
+.intro-overlay.i2-overlay *,
+.intro-overlay.i2-overlay *::before,
+.intro-overlay.i2-overlay *::after { box-sizing: border-box; }
+
+/* ── layers ──────────────────────────────────────────────────────── */
+.i2-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #05080a;
+}
+.i2-vig {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 54%, rgba(3, 5, 8, 0.5) 100%);
+}
+
+/* ── top-left network bug ────────────────────────────────────────── */
+.i2-bug {
+  position: absolute;
+  z-index: 3;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px 5px;
+  background: rgba(5, 8, 10, 0.62);
+  border: 1px solid rgba(120, 150, 160, 0.28);
+  color: #d9ded9;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.i2-bug i { width: 6px; height: 6px; background: #d79a36; flex: 0 0 auto; }
+
+/* ── GNN-7 // FIELD UNIT 3 (after the shot) ──────────────────────── */
+.i2-unit {
+  position: absolute;
+  z-index: 3;
+  left: calc(20px + env(safe-area-inset-left, 0px));
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px 5px 10px;
+  background: rgba(5, 8, 10, 0.6);
+  border-left: 2px solid #d79a36;
+  color: #e3e6e0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.i2-unit-net { color: #e0a13a; font-weight: 700; }
+.i2-unit-sep { color: #5c7079; }
+
+/* ── bottom-left captions (morning act) ──────────────────────────── */
+.i2-cap {
+  position: absolute;
+  z-index: 3;
+  left: calc(22px + env(safe-area-inset-left, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  max-width: min(78vw, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+}
+.i2-cap-kick {
+  font-size: clamp(9px, 1.05vw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  color: #d79a36;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+.i2-cap-kick[hidden] { display: none !important; }
+.i2-cap-main {
+  font-family: 'Oswald', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  font-weight: 600;
+  font-size: clamp(24px, 3.6vw, 50px);
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #e9ebe4;
+  text-shadow: 0 3px 0 rgba(3, 5, 8, 0.6), 0 2px 14px rgba(0, 0, 0, 0.75);
+  white-space: nowrap;
+}
+.i2-cap.is-plain .i2-cap-main {
+  font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 600;
+  font-size: clamp(10px, 1.3vw, 13px);
+  letter-spacing: 0.22em;
+  color: #e3e6e0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+/* ── news desk stack (studio floor) ──────────────────────────────── */
+.i2-news {
+  position: absolute;
+  z-index: 3;
+  left: calc(22px + env(safe-area-inset-left, 0px));
+  right: calc(22px + env(safe-area-inset-right, 0px));
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: stretch;
+  max-width: min(720px, 84vw);
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55));
+}
+.i2-news-chip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: #d79a36;
+  color: #0a0c0d;
+  font-size: clamp(9px, 1.05vw, 11px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.i2-news-head {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
+  padding: 12px 16px 11px;
+  background: rgba(7, 11, 14, 0.9);
+  border: 1px solid rgba(120, 150, 160, 0.28);
+  border-left: 0;
+  color: #f0f1ea;
+  font-family: 'Oswald', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  font-weight: 600;
+  font-size: clamp(17px, 2.5vw, 30px);
+  letter-spacing: 0.05em;
+  line-height: 1.08;
+}
+
+/* ── hard escalation stamps (collapse act) ───────────────────────── */
+.i2-stamp {
+  position: absolute;
+  z-index: 3;
+  left: calc(26px + env(safe-area-inset-left, 0px));
+  top: 20%;
+  max-width: 84vw;
+  font-family: 'Oswald', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  font-weight: 700;
+  font-size: clamp(28px, 5.4vw, 72px);
+  letter-spacing: 0.04em;
+  line-height: 0.95;
+  color: #eceee7;
+  text-shadow: 0 3px 0 rgba(3, 5, 8, 0.7), 0 2px 18px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.i2-stamp::before {
+  content: '';
+  display: block;
+  width: 34px;
+  height: 4px;
+  margin-bottom: 12px;
+  background: #d79a36;
+}
+
+/* ── end card: hazard-tape GLOBAL C2 lockup over the amber night street ── */
+.i2-title {
+  --i2-accent: #e0a13a;
+  --i2-accent-hi: #f0b552;
+  --i2-bar-a: #d79a36;
+  --i2-bar-b: #0a0c0d;
+  --i2-bar-step: 11px;
+  --i2-word: #f2efe3;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  text-align: center;
+  pointer-events: none;
+  font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+.i2-title[data-variant="pathogen"] { --i2-accent: #d0613f; --i2-accent-hi: #e07a55; --i2-bar-a: #c9582a; }
+.i2-title[hidden] { display: none !important; }
+
+/* feed bars (top + bottom of the frame) */
+.i2-end-top,
+.i2-end-bot {
+  position: absolute;
+  left: calc(18px + env(safe-area-inset-left, 0px));
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: center;
+  font-size: clamp(7.6px, 2.15vw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  line-height: 1;
+  color: #e4e0d4;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+.i2-end-top {
+  top: calc(15px + env(safe-area-inset-top, 0px));
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(215, 154, 54, 0.24);
+}
+.i2-end-bot {
+  bottom: calc(15px + env(safe-area-inset-bottom, 0px));
+  justify-content: center;
+  padding-top: 9px;
+  border-top: 1px solid rgba(215, 154, 54, 0.24);
+  letter-spacing: 0.15em;
+  color: #ded9cb;
+}
+.i2-end-live,
+.i2-end-nope { display: inline-flex; align-items: center; gap: 7px; }
+.i2-end-live { color: #e4e0d4; }
+.i2-end-nope { color: #cfc9ba; }
+.i2-end-live i {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--i2-accent-hi);
+  box-shadow: 0 0 0 2px rgba(224, 161, 58, 0.16), 0 0 8px rgba(224, 161, 58, 0.5);
+  animation: i2Live 2.4s ease-in-out infinite;
+}
+@keyframes i2Live { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.i2-end-live b,
+.i2-end-nope b { color: var(--i2-accent-hi); font-weight: 700; letter-spacing: 0.16em; }
+.i2-end-top em,
+.i2-end-bot em { font-style: normal; color: #6f685b; margin: 0 2px; }
+.i2-end-bot b { color: var(--i2-accent-hi); font-weight: 700; }
+
+/* centre lockup: hazard tape / wordmark / route line + dot / subtitle / hazard tape */
+.i2-title-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(88vw, 860px);
+  margin-top: -2vh;
+}
+.i2-end-tape {
+  display: block;
+  width: 100%;
+  height: clamp(10px, 1.5vh, 15px);
+  background: repeating-linear-gradient(135deg, var(--i2-bar-a) 0 var(--i2-bar-step), var(--i2-bar-b) var(--i2-bar-step) calc(var(--i2-bar-step) * 2));
+  box-shadow: 0 0 0 1px rgba(6, 8, 10, 0.9), 0 2px 0 rgba(4, 6, 8, 0.55);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.i2-end-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(18px, 3.2vh, 32px) 0 clamp(15px, 2.6vh, 26px);
+}
+.i2-end-word {
+  display: block;
+  font-family: 'Oswald', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  font-weight: 700;
+  font-size: clamp(44px, 13.2vw, 150px);
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  margin-right: -0.04em;
+  color: var(--i2-word);
+  text-transform: uppercase;
+  text-shadow: 0 4px 0 rgba(4, 6, 8, 0.8), 0 0 30px rgba(4, 6, 8, 0.6);
+  white-space: nowrap;
+  transform-origin: 50% 55%;
+  will-change: transform, opacity;
+}
+.i2-end-route {
+  position: relative;
+  display: block;
+  width: clamp(120px, 30vw, 240px);
+  height: 11px;
+  margin-top: clamp(12px, 2.2vh, 20px);
+}
+.i2-end-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  background: linear-gradient(90deg, rgba(215, 154, 54, 0.14), var(--i2-accent) 34%, var(--i2-accent-hi));
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+.i2-end-dot {
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border-radius: 50%;
+  background: var(--i2-accent-hi);
+  box-shadow: 0 0 0 3px rgba(5, 7, 10, 0.92), 0 0 12px rgba(224, 161, 58, 0.55);
+  will-change: transform, opacity;
+}
+.i2-end-sub {
+  display: inline-block;
+  margin-top: clamp(12px, 2.2vh, 20px);
+  font-family: 'Oswald', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  font-weight: 600;
+  font-size: clamp(11.5px, 2.2vw, 24px);
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+  line-height: 1;
+  color: var(--i2-accent-hi);
+  text-shadow: 0 2px 0 rgba(4, 6, 8, 0.8), 0 0 18px rgba(4, 6, 8, 0.6);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* ── controls ────────────────────────────────────────────────────── */
+.i2-skip {
+  position: absolute;
+  z-index: 6;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 10px 13px;
+  background: rgba(5, 8, 10, 0.66);
+  border: 1px solid rgba(150, 170, 175, 0.4);
+  border-radius: 0;
+  color: #d6dcd7;
+  font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.i2-skip:hover { border-color: #d79a36; color: #ffcb6b; }
+.i2-skip:focus-visible,
+.i2-audio:focus-visible { outline: 1px solid #ffcb6b; outline-offset: 2px; }
+.i2-audio {
+  position: absolute;
+  z-index: 6;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 10px 15px 9px;
+  background: #d79a36;
+  border: 0;
+  border-radius: 0;
+  color: #0a0c0d;
+  font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: i2Pulse 1.6s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+.i2-audio[hidden] { display: none !important; }
+@keyframes i2Pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+
+/* ── phones (portrait, narrow) ───────────────────────────────────── */
+@media (max-width: 719px) {
+  .i2-bug { top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px)); font-size: 9px; padding: 5px 7px 4px; gap: 6px; }
+  .i2-audio { top: calc(52px + env(safe-area-inset-top, 0px)); padding: 9px 12px 8px; font-size: 9px; letter-spacing: 0.14em; }
+  .i2-skip {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: auto;
+    padding: 8px 9px;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
+  .i2-cap { left: calc(14px + env(safe-area-inset-left, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); max-width: 88vw; gap: 6px; }
+  .i2-cap-main { font-size: clamp(22px, 7.4vw, 34px); white-space: normal; }
+  .i2-cap.is-plain .i2-cap-main { font-size: clamp(9.5px, 2.9vw, 12px); letter-spacing: 0.16em; white-space: normal; }
+  .i2-news { left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); max-width: none; }
+  .i2-news-chip { padding: 0 8px; font-size: 8.5px; letter-spacing: 0.1em; }
+  .i2-news-head { padding: 10px 11px 9px; font-size: clamp(15px, 4.6vw, 20px); }
+  .i2-stamp { left: calc(14px + env(safe-area-inset-left, 0px)); top: 23%; font-size: clamp(26px, 8.6vw, 42px); max-width: 90vw; white-space: normal; }
+  .i2-stamp::before { width: 26px; height: 3px; margin-bottom: 9px; }
+  .i2-unit { left: calc(14px + env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); font-size: 9px; padding: 5px 7px 4px 8px; gap: 6px; letter-spacing: 0.14em; }
+  .i2-title { --i2-bar-step: 8px; padding-left: 12px; padding-right: 12px; }
+  .i2-title-in { width: min(90vw, 460px); margin-top: -1.5vh; }
+  .i2-end-top, .i2-end-bot { left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); }
+  .i2-end-top { top: calc(12px + env(safe-area-inset-top, 0px)); padding-bottom: 8px; gap: 8px; }
+  .i2-end-bot { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-top: 8px; }
+  .i2-end-live, .i2-end-nope { gap: 5px; }
+  .i2-end-live i { width: 6px; height: 6px; }
+  .i2-end-lock { padding: clamp(20px, 3.4vh, 30px) 0 clamp(16px, 2.8vh, 24px); }
+  .i2-end-route { width: clamp(110px, 34vw, 180px); height: 10px; }
+  .i2-end-dot { width: 10px; height: 10px; margin-top: -5px; right: -4px; }
+}
+
+@media (max-width: 350px) {
+  .i2-end-top, .i2-end-bot { letter-spacing: 0.08em; }
+  .i2-end-word { font-size: 12.6vw; }
+  .i2-news-head { font-size: 14px; }
+}
+
+/* Landscape phones: keep the title lockup inside a short screen */
+@media (orientation: landscape) and (max-height: 480px) {
+  .i2-title { --i2-bar-step: 7px; padding-left: 10px; padding-right: 10px; }
+  .i2-title-in { width: min(74vw, 660px); margin-top: 0; }
+  .i2-end-top { top: calc(8px + env(safe-area-inset-top, 0px)); font-size: 8px; padding-bottom: 5px; }
+  .i2-end-bot { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); font-size: 8px; padding-top: 5px; }
+  .i2-end-tape { height: 8px; }
+  .i2-end-lock { padding: 7px 0 6px; }
+  .i2-end-word { font-size: clamp(34px, 12.5vh, 74px); }
+  .i2-end-route { width: 110px; height: 8px; margin-top: 5px; }
+  .i2-end-rule { height: 2px; margin-top: -1px; }
+  .i2-end-dot { width: 8px; height: 8px; margin-top: -4px; right: -3px; }
+  .i2-end-sub { font-size: 10px; margin-top: 6px; letter-spacing: 0.24em; margin-right: -0.24em; }
+  .i2-news { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .i2-news-head { padding: 8px 12px 7px; font-size: clamp(14px, 3.4vh, 20px); }
+  .i2-cap { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .i2-cap-main { font-size: clamp(18px, 6.4vh, 30px); }
+  .i2-stamp { top: 16%; font-size: clamp(22px, 8.6vh, 44px); }
+  .i2-skip { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); top: auto; padding: 7px 9px; font-size: 9px; }
+  .i2-audio { top: calc(8px + env(safe-area-inset-top, 0px)); padding: 7px 11px 6px; font-size: 8.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .i2-audio, .i2-end-live i { animation: none; }
+}
