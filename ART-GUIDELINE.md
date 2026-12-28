@@ -17,7 +17,7 @@ Where the art lives: `public/introfilm.js` holds the nine shots of the cold-open
 `public/introkill2.js` holds the soldier-and-infected shot that closes it. `public/menuart1.js` and
 `public/menuart2.js` hold the twelve scenes of the main-menu feed (six each). `public/menu.js` renders
 the menu wall and its live threat board; `public/intro.js` runs the film timeline. The old scene
-library (39 scenes, 46-shot montage) was retired in V3.0.0 and moved to `legacy/`.
+library (39 scenes, 46-shot montage) was retired in V3.0.0 and removed.
 Change a scene only in its own function, then re-check it against §3.
 
 ## 2. What makes an image look AI-made (the tells)
