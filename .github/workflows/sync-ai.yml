@@ -1,0 +1,64 @@
+name: sync-ai-intro-menu
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Fetch, verify and commit
+        run: |
+          set -euo pipefail
+          BASE="https://global-c2-1hocqo.freebuff.site"
+          cat > /tmp/sync.manifest <<'EOF'
+          f54a2d4f38e6a07a4314959fc9aedf334f5f5d4e52c7509f9684ba564e3f64da  public/app.js
+          bb34ab02ebd724cdd6ffd199060740de72ac1f936ff7b757c764481c6184c5cc  public/index.html
+          4c66f9b11b76bd746ccc28fbe1328ca8851b8355c48269d14eb393ab7691cd7d  public/intro.js
+          21cf57c52944188c13d4972ac14e8c6a11983074e110bbe56521f2d2b2a03a53  public/menu.js
+          acb99dda54bc86663bc3fc1e4647e03b95b24e95b023f1ba62c48d1f9fb8236f  public/ai/intro_barricade.webp
+          bd9cd5c64bb4780255cdec1517ddbc4070f4f7376bee8874e1cf49ee5d9352e0  public/ai/intro_checkpoint.webp
+          f4d5616538a6c4a2476e95fbef0b6c7c5681185271cb64add0fdc1396953572f  public/ai/intro_convoy.webp
+          ea3354fd516326f09de4f0c7933f7563c7ba6cfee69b200d22f413cd7311568c  public/ai/intro_dawn_city.webp
+          146a8451700823a90199841f60f5c8e2fabc71517a9c0b362da14f3558e361d6  public/ai/intro_hospital.webp
+          58a3fb2090b73fe57af79f9450fe7478b8520a0c9fb125d36d95871b8dfd23fc  public/ai/intro_kill.webp
+          35c8427ce6b1a4e204877aca5ca588834feb34d770772acf6e048c89f807c5c8  public/ai/intro_lone_street.webp
+          67921866dc51af0d1e3b202ee7a165990293a7877e0f53bd67085790780fe0cb  public/ai/intro_map_table.webp
+          d089aa4e76ce90d26c6dffcc692c897c669fd0a886da054e9bbd15f6377dbc13  public/ai/intro_newsdesk.webp
+          9ccfba644baca67786e5ccc532ec2ebe14e1b73d1a8a68041784ae4f7c1c8367  public/ai/intro_platform.webp
+          48ec2ec30da1cc129a4c95259fc698725baa8fbdef8c97dc0e87dfd0063df2a1  public/ai/intro_title.webp
+          3ae4897089e43e71663ba330e7910c3ed7f0d5d6951c38eb1c430010c9887131  public/ai/menu_a_airport.webp
+          d590831f5fa1ca2826aedecdaf8862b411166c7488baa02c69991f33cb6f97ee  public/ai/menu_a_bridge.webp
+          255127bcd4e1b0fae1b9fd49ad54e16c8faa315c416afc538ef645eb2d7fde1a  public/ai/menu_a_pharmacy.webp
+          229c31109a7561566fa816be050d3edd51be6b097790ebb637173e3909e14018  public/ai/menu_a_quarantine.webp
+          71b268be8b2812fe5a87620cc42d1e549bcb652bef0e1f1b9b9d9b87ecb35029  public/ai/menu_a_rooftop.webp
+          49750ac69d7a27d9532298470bd851c2e6a767abf91c53e9856ba381bca0ab2e  public/ai/menu_a_ward.webp
+          348bb86bfa6ddf72c68a1d75a7b175ad8d960f88650739d178b5b604a63e47c8  public/ai/menu_b_harbour.webp
+          f80d9986f88f2348cfe304626816fd02d430903f329d4eb1387eea82004ea8a8  public/ai/menu_b_lab.webp
+          06cd3367862420109574a0b809611b6ed508078fcf6138797243c872ce224f9f  public/ai/menu_b_riot.webp
+          fd90d5bdb878ce67121e335ba5cc0be2a0cdf0f4659ee54b3c673341a90cc80e  public/ai/menu_b_rural.webp
+          e3808ef28818b00176ca334ecbbba369e0195192e71314a9be4d472b367d128d  public/ai/menu_b_subway.webp
+          62abc8aa7e68ecd10c30a65a9cc4edcac65723322e5ac73b04a1ac97d163adc0  public/ai/menu_b_tower.webp
+          dfebdd47642305a0bb7dcb2cf792a205474f88c3fa216d43d508810223878cb8  public/ai/menu_board.webp
+          EOF
+          git config user.name "rggc955"
+          git config user.email "joebani030@gmail.com"
+          while read -r sum path; do
+            [ -z "$sum" ] && continue
+            url_path="${path#public/}"
+            mkdir -p "$(dirname "$path")"
+            curl -fsSL --retry 4 --retry-delay 3 "$BASE/$url_path?sync=v307-ai" -o "$path"
+            got=$(sha256sum "$path" | cut -d" " -f1)
+            if [ "$got" != "$sum" ]; then echo "HASH MISMATCH $path: $got != $sum"; exit 1; fi
+            echo "OK $path"
+          done < /tmp/sync.manifest
+          git rm -q public/introfilm.js public/introkill2.js public/menuart51.js public/menuart2.js || true
+          git add -A public
+          if git diff --cached --quiet; then echo "No changes to commit"; exit 0; fi
+          git commit -m $'Add AI-generated intro and menu to the game\n\n🤖 Generated with Freebuff\nCo-Authored-By: Freebuff <noreply@freebuff.com>'
+          git push origin HEAD:main
