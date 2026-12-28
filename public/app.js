@@ -26,7 +26,7 @@ import * as Mil from './military.js?v=bc36';
 import * as MilView from './milview.js?v=bc36';
 import { Cctv, classifyFeedStage, FEED_STAGES } from './cctv.js?v=bc36';
 import { Intro, readIntroPref, writeIntroPref, readIntroSeen, markIntroSeen } from './intro.js?v=old1';
-import * as Bcast from './broadcast.js?v=bc36';
+import * as Bcast from './broadcast.js?v=news1';
 import { createAdmin } from './admin.js?v=bc36';
 import * as News from './news.js?v=bc36';
 import * as WIRE from './wire.js?v=bc36';
@@ -2696,7 +2696,7 @@ const TITLE_DOSSIERS = {
         <ul class="dossier-list">
           <li><b>COLD OPEN // THE LAST NORMAL MORNING</b> Nine new code-drawn shots replace the old 46-scene montage: dawn city, rail platform, hospital doors, studio floor, map table, convoy, barricade, checkpoint, lone street. The soldier-and-zombie shot is rebuilt from scratch as a full-frame night scene: the muzzle flash lights the whole street, a smoking casing spins out, the body drops. No REC burn-in, no timecode. Just a small GNN-7 unit mark after the shot. The clean title card signs off with STAY AHEAD OF IT.</li>
           <li><b>SITUATION WALL // NEW MENU</b> The lobby is a control-room wall. A large live feed panel carries the GLOBAL C2 lockup and rotates through twelve new AI-generated scenes with crossfades. A live threat board runs beside it. The two factions are now large order cards with objectives and a SELECTED stamp. The GNN-7 wire runs under the feed. [VIEW FEED] clears the wall to show the art alone.</li>
-          <li><b>GNN-7 NETWORK DESK</b> Every daily bulletin airs as GNN-7 with anchor Haley Voss, a nameplate, a next-programme teaser, a rundown, a wire SITREP, a desk weather line and two B-roll shots: a blacked-out substation and unverified field footage.</li>
+          <li><b>GNN-7 NETWORK DESK</b> Every daily bulletin airs as GNN-7 with anchor Haley Voss, a nameplate, a next-programme teaser, a rundown, a wire SITREP, a desk weather line and a B-roll monitor. The monitor shows AI-generated field footage for the threat phase: a calm morning (commute, port, press room, council chamber), a developing crisis (highway closures, roadblocks, bio-lab, hazmat sweep, grid blackout) or an emergency (street perimeter, unrest, city fires, evacuation column, unverified field footage). Weather radar and the CARRIER LOST card stay code-drawn.</li>
           <li><b>FIELD WIRE &amp; MAP</b> City inspectors show a GNN-7 station code, a weather report and a brief. The comms tab opens with a SITREP and wire lines. The map has a day/night shade, escalation pings at 10% / 35% / 70% infection and shape markers for collapsed cities. Reduced-motion calms shake, sweeps and pings.</li>
           <li><b>HOME SEAT</b> Pick one of 29 governments across every region with asymmetric baselines: treasury, GDP, population, grid capacity, industry, hospitals, corruption, trust, diplomatic clout and starting bases. If your seat falls to anarchy or full infection, you lose unless the government reaches a fortified bunker or the command ark.</li>
           <li><b>LIVE CITY FEED &amp; MILITARY COMMAND</b> Tap any city for a procedural CCTV feed that reacts to infection, riots, blackouts and deployed troops, with INFRASTRUCTURE, GARRISON &amp; TRANSIT and LOCAL GOVT tabs. Feed states: NORMAL, RIOT / CURFEW, OUTBREAK, ENGAGEMENT (soldiers, tanks, jets and a bomber fighting the infected, with a live unit tally), rare QUARANTINE (martial law plus a severe 20%+ outbreak only) and FALLEN / DEAD SIGNAL. The right-hand MILITARY // C2 FORCES drawer runs the 4-step pipeline: build a base in a state, train branch squads, manufacture vehicles and dispatch convoys with real seat capacity, fuel burn, ETA and map transit. Diplomatic actions run on envoy enactment timers.</li>
@@ -3338,7 +3338,7 @@ const BC_ANCHOR_VOICE = {
   'GRID FAILS AS EVACUATION CONTINUES': 'anchor_t3_grid',
   'CIVIL BREAKDOWN // EVAC CORRIDORS OPEN': 'anchor_t3_breakdown'
 };
-const bcastAnim = { raf: 0, mouth: 0, tier: 0, lastDraw: 0, idle: true };
+const bcastAnim = { raf: 0, mouth: 0, tier: 0, lastDraw: 0, lastBroll: 0, idle: true };
 
 function anchorVoiceKeyFor(b) {
   const lead = String((b && b.lead) || '').replace(/\s+/g, ' ').trim().toUpperCase();
@@ -3347,7 +3347,7 @@ function anchorVoiceKeyFor(b) {
 
 function stopAnchorLoop() {
   if (bcastAnim.raf) { cancelAnimationFrame(bcastAnim.raf); bcastAnim.raf = 0; }
-  bcastAnim.mouth = 0; bcastAnim.lastDraw = 0; bcastAnim.idle = true;
+  bcastAnim.mouth = 0; bcastAnim.lastDraw = 0; bcastAnim.lastBroll = 0; bcastAnim.idle = true;
 }
 
 // Lip-sync loop while the full broadcast is open: reads the anchor voice envelope (~33 fps),
@@ -3359,6 +3359,11 @@ function startAnchorLoop(tier) {
   const tick = (now) => {
     if (!ui.broadcastOpen) { bcastAnim.raf = 0; return; }
     bcastAnim.raf = requestAnimationFrame(tick);
+    // B-roll monitor: AI stills get a slow handheld drift and repaint as soon as the still arrives (~9 fps).
+    if (els.bcBroll && bcast.shot && now - (bcastAnim.lastBroll || 0) >= 110) {
+      bcastAnim.lastBroll = now;
+      Bcast.drawBroll(els.bcBroll, bcast.shot, now);
+    }
     if (bcastAnim.lastDraw && now - bcastAnim.lastDraw < 28) return;
     bcastAnim.lastDraw = now;
     const audio = Game.audio;

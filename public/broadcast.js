@@ -1,7 +1,8 @@
 // GLOBAL C2 // LIVE TV NEWS DESK — code-drawn studio anchor + 3-phase B-roll library.
-// All art is drawn in code on canvas (no raster images, no text baked into the art): crisp
-// headlines, LIVE tags and ticker lines live in HTML/CSS. Figures follow ART-GUIDELINE.md:
-// distance or back/side framing, single-source lighting, stylized flat shapes, film grain.
+// Field footage on the B-roll monitor uses AI-generated stills (./ai/news_<key>.webp); the
+// studio, anchor, weather radar, CARRIER LOST card and fallbacks stay code-drawn on canvas.
+// Headlines, LIVE tags and ticker lines live in HTML/CSS. Figures follow ART-GUIDELINE.md:
+// distance or back/side framing, single-source lighting, film grain.
 
 const TAU = Math.PI * 2;
 const DW = 1600, DH = 900;
@@ -1377,11 +1378,65 @@ function drawStudio(canvas, tier, opts) {
   c.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-// B-roll: cover-fit the 16:9 shot into the monitor frame, centred on the action.
-function drawBroll(canvas, shotKey) {
-  const shot = SHOTS[shotKey] || sCarrierLost;
-  if (!canvas) return;
-  const { w, h } = sizeCanvas(canvas, shotKey === 'carrier_lost' ? 800000 : 1150000);
+/* ── AI B-ROLL STILLS ────────────────────────────────────────────────
+   Field footage on the news monitor is AI-generated art in ./ai/news_<key>.webp (radar and
+   carrier_lost stay code-drawn). Stills load on the first B-roll draw and are cached; while
+   a still is in flight the code-drawn shot paints, then the still takes over. */
+const NEWS_IMG = Object.create(null);
+let newsAsked = false;
+const brollState = { canvas: null, key: '', t0: 0, lastTime: 0 };
+
+function reducedMotion() {
+  try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (err) { return false; }
+}
+function loadNewsImages() {
+  if (newsAsked) return;
+  newsAsked = true;
+  for (const key of Object.keys(BROLL_META)) {
+    if (key === 'radar' || key === 'carrier_lost') continue;
+    const im = new Image();
+    im.decoding = 'async';
+    im.addEventListener('load', () => {
+      // If this shot is on screen right now, replace the fallback frame at once.
+      if (brollState.key === key && brollState.canvas && brollState.canvas.isConnected) {
+        paintBroll(brollState.canvas, key, brollState.lastTime);
+      }
+    });
+    im.src = './ai/news_' + key + '.webp';
+    NEWS_IMG[key] = im;
+  }
+}
+function imgReady(img) { return !!(img && img.complete && img.naturalWidth > 0); }
+
+// Cover-fit one still into the 1600×900 stage with a slow handheld push-in and pan, then add
+// a live-feed finish: soft vignette, a faint rolling scan band and a little moving grain.
+function drawStill(c, img, key, lt) {
+  const h = hashStr(key);
+  const still = reducedMotion();
+  const q = still ? 0.4 : Math.min(1, Math.max(0, lt) / 7.5);
+  const zoom = 1.035 + 0.05 * q;
+  const dirX = (h & 1) ? 1 : -1, dirY = (h & 4) ? 1 : -1;
+  const panX = 0.012 * q * dirX + ((h % 7) - 3) * 0.0015;
+  const panY = 0.008 * q * dirY + (((h >> 3) % 5) - 2) * 0.0015;
+  const s = Math.max(DW / img.naturalWidth, DH / img.naturalHeight) * zoom;
+  const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+  const x = (DW - dw) * (0.5 + panX);
+  const y = (DH - dh) * (0.5 + panY);
+  c.drawImage(img, x, y, dw, dh);
+  c.fillStyle = 'rgba(4,8,12,0.10)'; c.fillRect(0, 0, DW, DH);
+  if (!still) {
+    const by = ((lt * 0.14) % 1) * DH;
+    c.fillStyle = lg(c, 0, by - 70, 0, by + 70, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(200,230,255,0.035)'], [1, 'rgba(255,255,255,0)']]);
+    c.fillRect(0, by - 70, DW, 140);
+  }
+  vig(c, DW, DH, 0.5);
+  const rnd = mulberry(h + (still ? 13 : (Math.floor(lt * 10) | 0) * 7919));
+  grain(c, rnd, DW, DH, still ? 260 : 420, 0.04, 0.10);
+}
+
+function paintBroll(canvas, key, timeMs) {
+  const shot = key === 'carrier_lost' ? sCarrierLost : SHOTS[key] || sCarrierLost;
+  const { w, h } = sizeCanvas(canvas, key === 'carrier_lost' ? 800000 : 1150000);
   const c = canvas.getContext('2d');
   if (!c) return;
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -1390,9 +1445,26 @@ function drawBroll(canvas, shotKey) {
   const ox = (w - DW * s) / 2, oy = (h - DH * s) / 2;
   c.setTransform(s, 0, 0, s, ox, oy);
   c.save();
-  shot(c, mulberry(hashStr(shotKey) + (shotKey === 'carrier_lost' ? 977 : 13)));
+  const nowMs = typeof timeMs === 'number' && isFinite(timeMs) ? timeMs : performance.now();
+  const still = key === 'carrier_lost' ? null : NEWS_IMG[key];
+  if (imgReady(still)) drawStill(c, still, key, Math.max(0, (nowMs - brollState.t0) / 1000));
+  else shot(c, mulberry(hashStr(key) + (key === 'carrier_lost' ? 977 : 13)));
   c.restore();
   c.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+// B-roll: cover-fit the 16:9 shot into the monitor frame. AI stills drift slowly on the
+// monitor (timeMs from the caller); radar, CARRIER LOST and still-loading shots are code-drawn.
+function drawBroll(canvas, shotKey, timeMs) {
+  if (!canvas) return;
+  const key = SHOTS[shotKey] ? shotKey : 'carrier_lost';
+  const nowMs = typeof timeMs === 'number' && isFinite(timeMs) ? timeMs : performance.now();
+  if (brollState.canvas !== canvas || brollState.key !== key) {
+    brollState.canvas = canvas; brollState.key = key; brollState.t0 = nowMs;
+  }
+  brollState.lastTime = nowMs;
+  loadNewsImages();
+  paintBroll(canvas, key, nowMs);
 }
 
 export { drawStudio, drawBroll, BROLL_PHASES, BROLL_META, SHOTS };
